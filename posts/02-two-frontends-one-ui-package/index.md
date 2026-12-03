@@ -20,7 +20,13 @@ publishedAt: ""
 - The post lists every error message we hit on the way, with the fix for each. Tamagui 3 is new, and most examples online are written for version 2.
 - The code for this post is tagged [`v0.2.0`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.2.0).
 
-## What we are building
+## How this series works
+
+This post is part 2 of a series on building a fullstack TypeScript monorepo in your own repo, layer by layer. A public template repo holds the finished result of each part, and each part ends at a git tag, so you can check out the exact state a post describes. [Part 1](https://sonaliparekh.hashnode.dev/typescript-monorepo-pnpm-turborepo-nestjs) built the monorepo and the API. This part adds the two frontends.
+
+Two habits from part 1 continue. We give the reason before the step and link the official documentation. And every library that carries behaviour sits behind a seam: app code imports a module we own, only one adapter folder imports the library, and a lint rule enforces it. Tamagui is the first library to follow that rule, and the rule is written down in [ADR-0004](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.2.0/docs/adr/0004-third-party-libraries-sit-behind-a-seam.md).
+
+## What you will have at the end
 
 In part 1 the repo had one app, a NestJS API with a single endpoint, `GET /health`. Now two clients call it. A Next.js app renders the result in the browser, and an Expo app renders it on iOS, Android and the web. Both draw the same component, and neither knows which styling library is underneath.
 
@@ -48,9 +54,9 @@ flowchart LR
   api --> types
 ```
 
-## Prerequisites
+## What you need
 
-Everything from [part 1](https://sonaliparekh.hashnode.dev/typescript-monorepo-pnpm-turborepo-nestjs), and nothing new to install or pay for. The versions below are what the lockfile holds at `v0.2.0`:
+Everything from part 1, and nothing new to install or pay for. The versions below are what the lockfile holds at `v0.2.0`:
 
 | Tool | Version |
 | --- | --- |
@@ -393,7 +399,15 @@ The card has a test in [`HealthCard.test.tsx`](https://github.com/sonalip9/fulls
 
 CI did not change. The `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` tasks from part 1 already cover the new packages. A clean clone passes `pnpm install --frozen-lockfile && pnpm check`, which runs 15 of 15 tasks.
 
-## How to swap
+## Swap it
+
+Every choice in this post can change, but they differ in size. The table shows the effort for each.
+
+| Layer | Used here | Alternatives | Effort to change |
+| --- | --- | --- | --- |
+| UI toolkit | Tamagui 3 behind an adapter | NativeWind, Gluestack UI, React Native Paper (see the options table above) | About half a day for the first component, minutes for each further one |
+| Package shipping | `@template/ui` ships TypeScript source | Ship a built `dist/` like `@template/types`: add a build script and point `exports` at it | Under an hour, but adds a watch step for no gain |
+| Web framework | Next.js | Any React web framework that can alias `react-native` to `react-native-web` | A rewrite of `apps/web`. The UI package and the types stay |
 
 Because of the seam, swapping the toolkit rewrites one package, `packages/ui`:
 
@@ -402,7 +416,14 @@ Because of the seam, swapping the toolkit rewrites one package, `packages/ui`:
 - **Add:** whatever setup the new library needs in each app, such as a Babel preset and Metro config for NativeWind.
 - **Untouched:** the pages in `apps/web` and `apps/mobile`, `packages/types`, `apps/api`, and the `HealthCard` test.
 
-For one component, expect about half a day for the first swap. Most of it is the per-app setup and getting dark mode and the first server render right in Next.js. Each further component costs minutes. The step-by-step notes are in [`docs/swapping/ui-toolkit.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.2.0/docs/swapping/ui-toolkit.md).
+Most of the half day goes on the per-app setup and on getting dark mode and the first server render right in Next.js. The step-by-step notes are in [`docs/swapping/ui-toolkit.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.2.0/docs/swapping/ui-toolkit.md).
+
+The reasoning behind the choices is also written down in the repo:
+
+| File | Decision |
+| --- | --- |
+| [`docs/adr/0005-ui-package-and-tamagui-adapter.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.2.0/docs/adr/0005-ui-package-and-tamagui-adapter.md) | Tamagui 3 behind an adapter, the UI package ships source, `'use client'` on the entry, the accepted theme flash |
+| [`docs/adr/0004-third-party-libraries-sit-behind-a-seam.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.2.0/docs/adr/0004-third-party-libraries-sit-behind-a-seam.md) | The seam rule the adapter follows |
 
 ## What I would do differently
 
@@ -444,16 +465,3 @@ The apps now show live data from the API, but the API does not store anything. I
 - Apps: [`apps/web`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.2.0/apps/web), [`apps/mobile`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.2.0/apps/mobile)
 - Lint rule: [`packages/config/eslint/react.js`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.2.0/packages/config/eslint/react.js)
 - Decisions: [ADR-0005](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.2.0/docs/adr/0005-ui-package-and-tamagui-adapter.md), [`docs/swapping/ui-toolkit.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.2.0/docs/swapping/ui-toolkit.md)
-
----
-
-## Checklist before publishing
-
-- [ ] Every command and snippet was run against the template tag in `templateTag` (tag `v0.2.0` does not exist yet; PR #9 is open)
-- [x] Versions mentioned match the template's lockfile (taken from PR #8; recheck against the tag)
-- [x] Options table checked for current pricing and free tiers (all options are free and open source)
-- [x] Each adopted library has a seam, a lint rule and a swap note
-- [x] No secrets, resource IDs or private repo links
-- [ ] Code blocks have a language tag; the Mermaid diagram renders on Hashnode (test in the editor)
-- [x] Images have alt text and live in `assets/` (no images yet; diagram is Mermaid)
-- [ ] Frontmatter filled in, `status` updated, `SERIES.md` row updated
