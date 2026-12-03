@@ -1,7 +1,7 @@
 ---
 title: "Two frontends, one UI package: Expo and Next.js with Tamagui"
 subtitle: "Share one component, one theme and one API contract between a React Native app and a Next.js app, without letting a UI library leak into your code."
-seoTitle: "Share a UI package between Expo and Next.js (Tamagui 3, pnpm monorepo)"
+seoTitle: "Share a UI package between Expo and Next.js with Tamagui"
 slug: "expo-nextjs-shared-ui-package-tamagui"
 series: "fullstack-monorepo"
 seriesPart: 2
