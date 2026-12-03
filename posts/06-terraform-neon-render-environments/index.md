@@ -311,7 +311,7 @@ The infrastructure exists, but code only reaches it when you push to `main` and,
 - Neon: [Terraform provider](https://neon.com/docs/reference/terraform), [migrating from `kislerdm/neon`](https://neon.com/docs/reference/terraform-migrate), [announcement](https://neon.com/blog/official-neon-terraform-provider), [plans](https://neon.com/docs/introduction/plans)
 - Render: [Terraform provider](https://github.com/render-oss/terraform-provider-render), [deploys and the pre-deploy command](https://render.com/docs/deploys#pre-deploy-command), [free instances](https://render.com/docs/free), [pricing](https://render.com/pricing)
 - Doppler: [Terraform provider](https://docs.doppler.com/docs/terraform)
-- Terraform: [ephemeral resources](https://developer.hashicorp.com/terraform/language/manage-sensitive-data/ephemeral), [tests and mock providers](https://developer.hashicorp.com/terraform/language/tests)
+- Terraform: [ephemeral resources](https://developer.hashicorp.com/terraform/language/manage-sensitive-data/ephemeral), [tests](https://developer.hashicorp.com/terraform/language/tests), [mock providers](https://developer.hashicorp.com/terraform/language/tests/mocking)
 
 **Template files at `v0.6.0`**
 

@@ -290,7 +290,7 @@ The core series ends here: a monorepo with an API, two frontends, a database, se
 - Render: [API authentication](https://api-docs.render.com/reference/authentication), [create a deploy](https://api-docs.render.com/reference/create-deploy), [list deploys](https://api-docs.render.com/reference/list-deploys), [rollback](https://api-docs.render.com/reference/rollback-deploy), [rollbacks](https://render.com/docs/rollbacks), [deploys and the pre-deploy command](https://render.com/docs/deploys#pre-deploy-command)
 - GitHub: [environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax), [concurrency](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency), [`GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token)
 - Node.js: [test runner](https://nodejs.org/api/test.html)
-- Prisma: [`migrate deploy`](https://www.prisma.io/docs/orm/prisma-migrate/workflows/production-and-testing)
+- Prisma: [`migrate deploy`](https://www.prisma.io/docs/orm/migrations/applying-a-migration)
 
 **Template files at `v0.7.0`**
 
