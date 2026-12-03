@@ -14,7 +14,7 @@ folder, and a short "how to swap" note in the template's `docs/swapping/`.
 | 01 | Monorepo foundation + API: pnpm workspaces and catalogs, Turborepo, shared config and types packages, git hooks, NestJS API with `/health` | v0.1.1 | published |
 | 02 | Two frontends, one UI package: Expo and Next.js sharing a Tamagui-based UI package and the shared types | v0.2.0 | published |
 | 03 | Database: Neon and Prisma behind a repository port, migrations, a dev branch | v0.3.0 | draft |
-| 04 | Secrets: Doppler layout, running locally with `doppler run` | v0.4.0 | planned |
+| 04 | Secrets: Doppler layout, running locally with `doppler run` | v0.4.0 | draft |
 | 05 | Terraform I: bootstrap layer, remote state in Cloudflare R2, reusable environment module | v0.5.0 | planned |
 | 06 | Terraform II and Render: provision Neon, Render and Doppler per environment | v0.6.0 | planned |
 | 07 | CI/CD and releases: GitHub Actions, pre-deploy migrations, manual prod release with rollback | v0.7.0 | planned |
