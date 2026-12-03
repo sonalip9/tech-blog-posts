@@ -7,7 +7,7 @@ series: "fullstack-monorepo"
 seriesPart: 2
 templateTag: "v0.2.0"
 tags: ["typescript", "expo", "nextjs", "tamagui", "monorepo", "react-native"]
-cover: ""
+cover: "assets/cover.png"
 status: draft
 hashnodeUrl: ""
 publishedAt: ""
