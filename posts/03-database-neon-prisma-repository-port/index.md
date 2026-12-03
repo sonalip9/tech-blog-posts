@@ -23,7 +23,7 @@ publishedAt: ""
 - The API from part 2 now stores data. We add a `notes` resource, backed by Postgres on [Neon](https://neon.com) through Prisma 7, with committed SQL migrations.
 - The service layer depends on a `NotesRepository` port that we own. Prisma lives in one folder, and a lint rule keeps it there. Tests use an in-memory fake.
 - One contract test runs against both the fake and the real database, so the two cannot drift apart.
-- The post lists the errors we hit, including two that cost time: a pnpm install-script block and a lint pattern that matched our own folder.
+- The post lists the errors we hit, including three that cost time: a pnpm install-script block, a lint pattern that matched our own folder, and a green test run that had silently skipped the database half.
 - The code for this post is tagged [`v0.3.0`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.3.0).
 
 ## How this series works
@@ -333,10 +333,10 @@ A fake is only useful if it behaves like the real thing. So both adapters run th
 
 ```ts
 contract('in memory', () => new InMemoryNotesRepository());
-contract('prisma', () => new PrismaNotesRepository(databaseUrl ?? ''), !databaseUrl);
+contract('prisma', () => new PrismaNotesRepository(databaseUrl ?? ''), skipPrisma);
 ```
 
-The Prisma half is skipped when `DATABASE_URL` is not set, so `pnpm test` works on a machine with no database. When it is set, the test checks that a created note has an id and an ISO timestamp, and that a list returns the newest note first. If you add a third adapter later, it has to pass the same two tests.
+The Prisma half is skipped when `DATABASE_URL` is not set (and `CI` is not), so `pnpm test` works on a machine with no database. When it is set, the test checks that a created note has an id and an ISO timestamp, and that a list returns the newest note first. If you add a third adapter later, it has to pass the same two tests.
 
 The e2e tests for `/health`, `/cors` and `/notes` replace the adapter with the fake, so they never need a database:
 
@@ -345,6 +345,20 @@ const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
   .overrideProvider(NotesRepository)
   .useValue(new InMemoryNotesRepository())
   .compile();
+```
+
+**Gotcha: Turborepo hid the variable.** We first ran `DATABASE_URL=... pnpm test` and saw green. But the output said `4 tests | 2 skipped`: the Prisma half had not run. Turborepo's strict environment mode only passes variables a task declares, so the tests never saw `DATABASE_URL`. The fix is two lines in `turbo.json`. The `test` task declares the variable in `env`, which also makes it part of the cache key, and `dev` lists it in `passThroughEnv`:
+
+```json
+"test": { "env": ["DATABASE_URL"] },
+"dev": { "passThroughEnv": ["PORT", "CORS_ORIGIN", "DATABASE_URL", "DIRECT_URL"] }
+```
+
+We also made the test stricter. When the `CI` variable is set, a missing `DATABASE_URL` fails the run instead of skipping half of the contract, so CI can never be green by accident:
+
+```ts
+const skipPrisma = !databaseUrl && !process.env['CI'];
+contract('prisma', () => new PrismaNotesRepository(databaseUrl ?? ''), skipPrisma);
 ```
 
 **A warning about the contract test.** It inserts rows. Point `DATABASE_URL` at a throwaway database when you run it, not at the one you develop against.
