@@ -17,13 +17,13 @@ folder, and a short "how to swap" note in the template's `docs/swapping/`.
 | 04 | Secrets: Doppler layout, running locally with `doppler run` | v0.4.0 | draft |
 | 05 | Terraform I: bootstrap layer, remote state in Cloudflare R2, reusable environment module | v0.5.1 | draft |
 | 06 | Terraform II and Render: a Neon project per environment in Terraform, the free Render services in a `render.yaml` Blueprint; secrets stay in Doppler, not in state | v0.6.0 | draft |
-| 07 | CI/CD and releases: GitHub Actions, pre-deploy migrations, manual prod release with rollback | v0.7.0 | planned |
+| 07 | CI/CD and releases: GitHub Actions, pre-deploy migrations, manual prod release with rollback | v0.7.0 | draft |
 | 08 | Optional: mobile builds and OTA, file storage on R2, auth | v0.8.0 | idea |
 
 Status values: `idea`, `planned`, `draft-ready`, `draft`, `review`, `published`.
 `draft-ready` means the template tag exists and the post outline matches it, so writing can start.
 
-Next up: review post 03 (Database, v0.3.0). Posts 01 and 02 are published; post 08 stays an idea until the core series is done.
+Next up: review the drafts for posts 03 to 07 (template tags v0.3.0 to v0.7.0 are not created yet). Posts 01 and 02 are published; post 08 stays an idea until the core series is done.
 
 The template repo is built in Claude Code, and each tag is verified with `pnpm check` before its post is written.
 
