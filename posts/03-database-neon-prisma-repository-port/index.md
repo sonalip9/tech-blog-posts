@@ -484,7 +484,7 @@ The database URL now sits in a `.env` file, and the API needs it to start. In pa
 - NestJS: [custom providers](https://docs.nestjs.com/fundamentals/custom-providers), [testing](https://docs.nestjs.com/fundamentals/testing)
 - ESLint: [`no-restricted-imports`](https://eslint.org/docs/latest/rules/no-restricted-imports)
 - Node.js: [`process.loadEnvFile`](https://nodejs.org/api/process.html#processloadenvfilepath)
-- GitHub Actions: [PostgreSQL service containers](https://docs.github.com/en/actions/using-containerized-services/creating-postgresql-service-containers)
+- GitHub Actions: [PostgreSQL service containers](https://docs.github.com/en/actions/tutorials/use-containerized-services/create-postgresql-service-containers)
 
 **Template files at `v0.3.0`**
 
