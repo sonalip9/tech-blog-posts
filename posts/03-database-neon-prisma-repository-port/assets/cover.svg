@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 840" width="1600" height="840" role="img" aria-labelledby="t d">
+  <title id="t">A database behind a repository port</title>
+  <desc id="d">Cover for part 3 of Build, Measure, Learn. A diagram shows NotesService depending on a NotesRepository port, with an in-memory fake and a Prisma adapter for Neon behind it.</desc>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap');
+    .serif{font-family:'Libre Baskerville',Georgia,'Times New Roman',serif;font-weight:700}
+    .sans{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#FBF7F0"/></marker>
+  </defs>
+  <rect width="1600" height="840" fill="#1B2B66"/>
+  <g class="serif" font-size="80" fill="#FBF7F0">
+    <text x="100" y="250">A database behind</text>
+    <text x="100" y="350">a repository port</text>
+  </g>
+  <text class="sans" x="100" y="450" font-weight="400" font-size="36" fill="#C9D3EE">Neon and Prisma in a NestJS monorepo</text>
+  <text class="sans" x="100" y="720" font-weight="700" font-size="34" fill="#F8A24F">Build, Measure, Learn: Tech and Data</text>
+  <text class="sans" x="100" y="770" font-weight="400" font-size="30" fill="#C9D3EE">Part 3 of the series</text>
+  <g class="sans" font-weight="700" font-size="30" text-anchor="middle">
+    <rect x="1020" y="120" width="450" height="100" rx="14" fill="#2E5AA7"/>
+    <text x="1245" y="180" fill="#FBF7F0">NotesService</text>
+    <rect x="1020" y="320" width="450" height="110" rx="14" fill="#FBEFC9"/>
+    <text x="1245" y="386" fill="#1B2B66">NotesRepository (port)</text>
+    <rect x="930" y="540" width="280" height="100" rx="14" fill="#2E5AA7"/>
+    <text x="1070" y="600" fill="#FBF7F0">in-memory fake</text>
+    <rect x="1260" y="540" width="300" height="100" rx="14" fill="#2E5AA7"/>
+    <text x="1410" y="600" fill="#FBF7F0">Prisma + Neon</text>
+  </g>
+  <g stroke="#FBF7F0" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#ah)">
+    <path d="M1245 222 V312"/>
+    <path d="M1170 432 L1090 532"/>
+    <path d="M1320 432 L1400 532"/>
+  </g>
+
+  <circle cx="1480" cy="745" r="22" fill="#DC5E48"/>
+</svg>
