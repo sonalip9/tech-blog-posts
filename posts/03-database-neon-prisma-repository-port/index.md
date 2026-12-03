@@ -402,7 +402,7 @@ TODO(verify): the steps in this section were not run against a real Neon project
 3. Run `pnpm --filter @template/api db:deploy` to create the table.
 4. Create a second branch called `dev` from the console and use its strings for local work. Production keeps the default branch.
 
-A Neon branch is a copy-on-write clone, so you can try a risky migration on `dev` and delete the branch afterwards. The Free plan allows 10 branches per project. Part 6 creates these branches with Terraform instead of by hand.
+A Neon branch is a copy-on-write clone, so you can try a risky migration on `dev` and delete the branch afterwards. The Free plan allows 10 branches per project. Part 6 creates a Neon project for each environment with Terraform instead of by hand.
 
 ## Swap it
 
