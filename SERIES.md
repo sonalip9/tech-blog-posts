@@ -11,7 +11,7 @@ folder, and a short "how to swap" note in the template's `docs/swapping/`.
 
 | # | Post | Template tag | Status |
 |---|---|---|---|
-| 01 | Monorepo foundation + API: pnpm workspaces and catalogs, Turborepo, shared config and types packages, git hooks, NestJS API with `/health` | v0.1.1 | draft-ready |
+| 01 | Monorepo foundation + API: pnpm workspaces and catalogs, Turborepo, shared config and types packages, git hooks, NestJS API with `/health` | v0.1.1 | published |
 | 02 | Two frontends, one UI package: Expo and Next.js sharing a Tamagui-based UI package and the shared types | v0.2.0 | published |
 | 03 | Database: Neon and Prisma behind a repository port, migrations, a dev branch | v0.3.0 | planned |
 | 04 | Secrets: Doppler layout, running locally with `doppler run` | v0.4.0 | planned |
@@ -22,6 +22,8 @@ folder, and a short "how to swap" note in the template's `docs/swapping/`.
 
 Status values: `idea`, `planned`, `draft-ready`, `draft`, `review`, `published`.
 `draft-ready` means the template tag exists and the post outline matches it, so writing can start.
+
+Next up: post 03 (Database, v0.3.0). Posts 01 and 02 are published; post 08 stays an idea until the core series is done.
 
 The template repo is built in Claude Code, and each tag is verified with `pnpm check` before its post is written.
 
