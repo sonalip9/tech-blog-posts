@@ -1,29 +1,49 @@
 #!/usr/bin/env node
-// Renders the SVG sources in this folder to PNG with headless Chrome.
+// Renders every SVG in a post's assets folder to PNG with headless Chrome.
+// The size comes from the SVG's width and height. Images 1200px wide or more render at 1x
+// (covers), smaller ones at 2x (diagrams).
 // No dependencies. Needs Node 22 or newer (built-in WebSocket) and Google Chrome.
 // The brand fonts (Libre Baskerville, Atkinson Hyperlegible) load from Google Fonts,
 // so you need to be online.
 //
-//   node render-images.mjs
-//   CHROME="/path/to/chrome" node render-images.mjs      # pick a browser
-//   CHROME_FLAGS="--no-sandbox" node render-images.mjs   # extra Chrome flags (CI, containers)
+//   node scripts/render-images.mjs posts/02-two-frontends-one-ui-package
+//   node scripts/render-images.mjs posts/02-two-frontends-one-ui-package repo-after-part-2   # only one image
+//   CHROME="/path/to/chrome" node scripts/render-images.mjs <post>      # pick a browser
+//   CHROME_FLAGS="--no-sandbox" node scripts/render-images.mjs <post>   # extra Chrome flags (CI, containers)
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const here = dirname(fileURLToPath(import.meta.url));
+const [postArg, ...only] = process.argv.slice(2);
+if (!postArg) {
+  console.error('Usage: node scripts/render-images.mjs <post folder> [image name...]');
+  process.exit(1);
+}
+const assets = join(resolve(postArg), 'assets');
+if (!existsSync(assets)) {
+  console.error(`No assets folder at ${assets}`);
+  process.exit(1);
+}
 
-// name, CSS width, CSS height, device scale factor
-const IMAGES = [
-  ['cover', 1600, 840, 1],
-  ['repo-layout', 720, 440, 2],
-  ['seam', 720, 340, 2],
-];
+// name, CSS width, CSS height, device scale factor, brand fonts the SVG uses
+function listImages() {
+  return readdirSync(assets)
+    .filter((file) => file.endsWith('.svg'))
+    .map((file) => basename(file, '.svg'))
+    .filter((name) => only.length === 0 || only.includes(name))
+    .map((name) => {
+      const svg = readFileSync(join(assets, `${name}.svg`), 'utf8');
+      const width = Number(/<svg[^>]*\swidth="(\d+)"/.exec(svg)?.[1]);
+      const height = Number(/<svg[^>]*\sheight="(\d+)"/.exec(svg)?.[1]);
+      if (!width || !height) throw new Error(`${name}.svg needs width and height attributes.`);
+      const fonts = ['Atkinson Hyperlegible', ...(svg.includes('class="serif') ? ['Libre Baskerville'] : [])];
+      return [name, width, height, width >= 1200 ? 1 : 2, fonts];
+    });
+}
 const FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap';
-const WANTED_FONTS = ['Libre Baskerville', 'Atkinson Hyperlegible'];
 
 function findChrome() {
   if (process.env.CHROME) return process.env.CHROME;
@@ -108,8 +128,10 @@ async function main() {
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     await send('Page.enable', {}, sessionId);
 
-    for (const [name, width, height, scale] of IMAGES) {
-      const svg = readFileSync(join(here, `${name}.svg`), 'utf8').replace(/^<\?xml[^>]*>\s*/, '');
+    const images = listImages();
+    if (images.length === 0) throw new Error('No matching SVG files found.');
+    for (const [name, width, height, scale, wantedFonts] of images) {
+      const svg = readFileSync(join(assets, `${name}.svg`), 'utf8').replace(/^<\?xml[^>]*>\s*/, '');
       const page = join(work, `${name}.html`);
       writeFileSync(
         page,
@@ -138,20 +160,17 @@ async function main() {
         sessionId,
       );
       const loadedFonts = fontReport.result.value ?? [];
-      const missing = WANTED_FONTS.filter((font) => !loadedFonts.includes(font));
+      const missing = wantedFonts.filter((font) => !loadedFonts.includes(font));
 
       const shot = await send(
         'Page.captureScreenshot',
         { format: 'png', clip: { x: 0, y: 0, width, height, scale: 1 } },
         sessionId,
       );
-      writeFileSync(join(here, `${name}.png`), Buffer.from(shot.data, 'base64'));
+      writeFileSync(join(assets, `${name}.png`), Buffer.from(shot.data, 'base64'));
       console.log(`wrote ${name}.png (${width * scale}x${height * scale})`);
-      if (missing.length > 0 && name !== 'repo-layout' && name !== 'seam') {
+      if (missing.length > 0) {
         console.warn(`  warning: ${missing.join(', ')} did not load; this image uses fallback fonts.`);
-      }
-      if (missing.includes('Atkinson Hyperlegible') && (name === 'repo-layout' || name === 'seam')) {
-        console.warn('  warning: Atkinson Hyperlegible did not load; this image uses a fallback font.');
       }
     }
     socket.close();

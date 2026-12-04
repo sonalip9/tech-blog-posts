@@ -16,6 +16,8 @@ posts/
     assets/         # images, diagrams, GIFs used by the post
 templates/
   post.md           # copy this to start a new post
+scripts/
+  render-images.mjs # renders a post's assets/*.svg to PNG
 SERIES.md           # series plan and status of every post
 .githooks/
   commit-msg        # enforces Conventional Commits, no dependencies
@@ -30,7 +32,7 @@ SERIES.md           # series plan and status of every post
 5. Publish on Hashnode, then set `status: published` and fill in `hashnodeUrl`.
 6. Update the row in `SERIES.md`.
 
-Diagrams: Hashnode does not render `mermaid` code blocks. Draw an SVG in `assets/`, render it to PNG with `render-images.mjs` and embed the PNG. See `AGENTS.md`.
+Diagrams: Hashnode does not render `mermaid` code blocks. Draw an SVG in `assets/`, render it to PNG with `scripts/render-images.mjs` and embed the PNG. See `AGENTS.md`.
 
 ## Commits
 
