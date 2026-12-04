@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 440" width="780" height="440" role="img" aria-labelledby="t d">
+  <title id="t">What depends on what after part 2</title>
+  <desc id="d">apps/web and apps/mobile both import HealthCard from packages/ui and the HealthResponse type from packages/types. packages/ui and apps/api also import from packages/types. At runtime, apps/web and apps/mobile fetch /health from apps/api, shown as dashed arrows.</desc>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap');
+    .sans{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B2B66"/></marker>
+  </defs>
+  <rect width="780" height="440" fill="#FBF7F0"/>
+  <g class="sans" text-anchor="middle" font-weight="700" fill="#1B2B66">
+    <rect x="20" y="70" width="190" height="72" rx="8" fill="#2E5AA7"/>
+    <text x="115" y="102" font-size="18" fill="#FBF7F0">apps/web</text>
+    <text x="115" y="124" font-size="15" font-weight="400" fill="#FBF7F0">Next.js</text>
+
+    <rect x="20" y="338" width="190" height="72" rx="8" fill="#2E5AA7"/>
+    <text x="115" y="370" font-size="18" fill="#FBF7F0">apps/mobile</text>
+    <text x="115" y="392" font-size="15" font-weight="400" fill="#FBF7F0">Expo</text>
+
+    <rect x="285" y="184" width="190" height="72" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
+    <text x="380" y="216" font-size="18">packages/ui</text>
+    <text x="380" y="238" font-size="15" font-weight="400">@template/ui</text>
+
+    <rect x="550" y="184" width="180" height="72" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
+    <text x="640" y="216" font-size="18">packages/types</text>
+    <text x="640" y="238" font-size="15" font-weight="400">@template/types</text>
+
+    <rect x="550" y="338" width="180" height="72" rx="8" fill="#2E5AA7"/>
+    <text x="640" y="370" font-size="18" fill="#FBF7F0">apps/api</text>
+    <text x="640" y="392" font-size="15" font-weight="400" fill="#FBF7F0">NestJS</text>
+  </g>
+  <g stroke="#1B2B66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)">
+    <path d="M150 144 L320 182"/>
+    <path d="M150 336 L320 258"/>
+    <path d="M212 90 H640 V182"/>
+    <path d="M212 352 H520 V240 H548"/>
+    <path d="M477 208 H548"/>
+    <path d="M640 336 V258"/>
+    <path d="M212 392 H548" stroke-dasharray="7 6"/>
+    <path d="M212 76 H754 V374 H732" stroke-dasharray="7 6"/>
+  </g>
+  <g class="sans" font-size="15" fill="#1B2B66">
+    <text x="420" y="66">fetch /health</text>
+    <text x="330" y="384">fetch /health</text>
+  </g>
+</svg>

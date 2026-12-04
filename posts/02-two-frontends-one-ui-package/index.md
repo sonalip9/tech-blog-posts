@@ -42,17 +42,8 @@ Open `http://localhost:3001`. The page shows a card with `Status: ok` and the ti
 
 This is the shape of the repo after this part. Everything under `apps/web`, `apps/mobile` and `packages/ui` is new:
 
-```mermaid
-flowchart LR
-  web["apps/web<br/>Next.js"] --> ui["packages/ui<br/>@template/ui"]
-  mobile["apps/mobile<br/>Expo"] --> ui
-  web --> types["packages/types"]
-  mobile --> types
-  ui --> types
-  web -. "fetch /health" .-> api["apps/api<br/>NestJS"]
-  mobile -. "fetch /health" .-> api
-  api --> types
-```
+<!-- Hashnode: upload assets/repo-after-part-2.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
+![Package dependencies after part 2: apps/web and apps/mobile both import HealthCard from packages/ui and the HealthResponse type from packages/types. packages/ui and apps/api also import from packages/types. Dashed arrows show apps/web and apps/mobile fetching /health from apps/api at runtime.](assets/repo-after-part-2.png)
 
 ## What you need
 
