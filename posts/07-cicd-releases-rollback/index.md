@@ -33,13 +33,27 @@ This is part 7 of a series on building a fullstack TypeScript monorepo in your o
 
 ## What you will have at the end
 
-<!-- Hashnode: upload assets/release-flow-part-7.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
-![How code reaches staging and production: a push to main runs ci.yml (check and terraform), and when it is green the deploy-staging job deploys the Render API. A tag such as v0.7.1 plus the manual, gated Release to production workflow deploys that commit to production if CI was green for it. Both deploys run prisma migrate deploy as the pre-deploy step before the new version is live. A manual Roll back production workflow handles the case where something is wrong.](assets/release-flow-part-7.png)
+Code now reaches staging by itself and production only on purpose. A push to `main` deploys staging after the checks pass. Production is a manual, gated workflow that deploys a tagged commit, and a second manual workflow rolls it back.
 
 | Environment | Trigger | Gate |
 | --- | --- | --- |
 | Staging | Push to `main` | `check` and `terraform` jobs pass |
 | Production | **Release to production**, run by hand | Green `check` for that commit, optional reviewer |
+
+Here is the finished state, as far as you can check it without a Render account. Clone the tag and run the checks:
+
+```bash
+git clone --branch v0.7.0 https://github.com/sonalip9/fullstack-monorepo-template.git
+cd fullstack-monorepo-template
+pnpm install
+pnpm test:scripts   # the deploy script's tests, against a fake Render API
+pnpm check
+```
+
+The workflows run against your own Render services, so they are not part of this check. "One-time setup" below lists what to configure. This is how code reaches each environment:
+
+<!-- Hashnode: upload assets/release-flow-part-7.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
+![How code reaches staging and production: a push to main runs ci.yml (check and terraform), and when it is green the deploy-staging job deploys the Render API. A tag such as v0.7.1 plus the manual, gated Release to production workflow deploys that commit to production if CI was green for it. Both deploys run prisma migrate deploy as the pre-deploy step before the new version is live. A manual Roll back production workflow handles the case where something is wrong.](assets/release-flow-part-7.png)
 
 ## What you need
 
