@@ -14,7 +14,7 @@ publishedAt: ""
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-- The code and the migration were verified against a local Postgres 16 and in CI. The Neon console steps were run on a real free project on 2026-12-05. `neonctl projects create` and `db:deploy` were run on 2026-12-05. TODO(verify): the two `connection-string` lines and `branches create` in "Neon: one project, one branch per environment" come from the neonctl docs and were not run.
+- The code and the migration were verified against a local Postgres 16 and in CI. The Neon console steps were run on a real free project on 2026-12-05. The `neonctl` commands and `db:deploy` in "Neon: one project, one branch per environment" were all run on a real free Neon project on 2026-12-05.
 - Neon plan limits were read on 2026-12-03 from neon.com/faqs/free-plan-limits-and-quotas. Re-check before publishing.
 -->
 
@@ -407,7 +407,7 @@ npm install -g neonctl
 neonctl auth
 ```
 
-Then create the project. The CLI asks which organisation to use and offers to save it as your default. It writes that choice, an id and no secret, to a `.neon` file in the current directory. The command prints the project ID and a direct connection string:
+Then create the project. The CLI asks which organisation to use and offers to save it as your default. It writes that choice, an id and no secret, to a `.neon` file in the current directory. The template's `.gitignore` already lists that file. The command prints the project ID and a direct connection string:
 
 ```bash
 neonctl projects create --name template --region-id aws-us-east-2
