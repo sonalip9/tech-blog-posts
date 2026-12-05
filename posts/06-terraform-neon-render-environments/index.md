@@ -232,7 +232,14 @@ The free plan costs nothing, but it has three limits, and you should know them b
 
 - **Cold starts.** Free web services spin down after 15 minutes without traffic and take about a minute to start ([Render: free instances](https://render.com/docs/free)). That is fine for `stg`. For a production service people depend on, it is not.
 - **No pre-deploy command.** Render skips it on the free plan, which is why the start command runs the migrations (see Step 2).
-- **Updates fail on provider 1.9.1.** The provider sends a `maintenance_mode` field on every create and update, and Render rejects that field for free services. Creating a free service works, but changing it later through Terraform fails until [upstream PR #105](https://github.com/render-oss/terraform-provider-render/pull/105) is released. Until then, change the service in the Render dashboard, or build the provider from that PR (read its diff first). TODO(verify): run a create and then an update against a real free service.
+- **Updates fail on provider 1.9.1.** The provider sends a `maintenance_mode` field on every create and update, and Render rejects that field for free services. A change to a free service fails until [upstream PR #105](https://github.com/render-oss/terraform-provider-render/pull/105), which skips the field on the free plan, is released. At the time of writing v1.9.1 is the latest release. The template ships a workaround: `infra/scripts/build-render-provider.sh` builds the provider from that PR's reviewed commit, pinned by SHA, and writes a Terraform CLI config that points at it:
+
+  ```bash
+  infra/scripts/build-render-provider.sh
+  export TF_CLI_CONFIG_FILE="$PWD/infra/.local-providers/terraformrc"
+  ```
+
+  Export the variable in every shell that runs Terraform for `stg` or `prd`, then run `terraform init`. Terraform prints "Provider development overrides are in effect", which is expected. It needs `git` and `go`, it only affects your machine, and CI does not use it because the tests run against mock providers. When a release includes the fix, delete the script. I built the provider from the pinned commit in a sandbox; I have not applied against a real Render account. TODO(verify): create and then update a free service with it.
 
 If you move an environment to `starter`, Render's pricing page lists a "Less than 1 CPU, 512 MB RAM" instance at $7 a month ([pricing](https://render.com/pricing), read on 3 December 2026). I could not confirm that this row is the `starter` plan, so check the price in the dashboard first. Then move the migration back to `pre_deploy_command`.
 
