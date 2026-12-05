@@ -33,6 +33,19 @@ This is part 5 of a series on building a fullstack TypeScript monorepo in your o
 
 ## What you will have at the end
 
+Infrastructure is now code. Terraform describes three environments, `dev`, `stg` and `prd`, each with its own state file in a Cloudflare R2 bucket. A one-off bootstrap layer creates that bucket, and one reusable module holds what every environment shares. This part creates no cloud resource except the bucket, and the module's tests run without a cloud account.
+
+Here is the finished state. Clone the tag and run the module's tests with [Terraform](https://developer.hashicorp.com/terraform/install) installed:
+
+```bash
+git clone --branch v0.5.0 https://github.com/sonalip9/fullstack-monorepo-template.git
+cd fullstack-monorepo-template/infra/modules/environment
+terraform init -backend=false
+terraform test
+```
+
+To run what CI runs for the TypeScript code, use `pnpm check` from the repo root. CI also checks Terraform formatting and validity. This is the layout:
+
 ```text
 infra/
 ├── bootstrap/            # run once, by hand, with local state: creates the R2 state bucket
@@ -45,14 +58,6 @@ infra/
 
 <!-- Hashnode: upload assets/state-layout-part-5.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
 ![Where Terraform state lives: infra/bootstrap, with local state, creates the R2 bucket that holds Terraform state. The dev, stg and prd environments each keep state in that bucket under envs/<name>/terraform.tfstate, and all three use the shared modules/environment module.](assets/state-layout-part-5.png)
-
-The module has tests you can run on a laptop with no cloud account:
-
-```bash
-cd infra/modules/environment
-terraform init -backend=false
-terraform test
-```
 
 ## What you need
 
