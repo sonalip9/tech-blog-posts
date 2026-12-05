@@ -67,6 +67,6 @@ git clone --branch vX.Y.Z https://github.com/sonalip9/fullstack-monorepo-templat
 - [ ] Options table checked for current pricing and free tiers
 - [ ] Each adopted library has a seam, a lint rule and a swap note
 - [ ] No secrets, resource IDs or private repo links
-- [ ] Code blocks have a language tag; diagrams render on Hashnode
+- [ ] Code blocks have a language tag; diagrams are PNG images rendered from SVG (no `mermaid` blocks: Hashnode does not render them)
 - [ ] Images have alt text and live in `assets/`
 - [ ] Frontmatter filled in, `status` updated, `SERIES.md` row updated
