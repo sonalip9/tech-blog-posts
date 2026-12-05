@@ -207,7 +207,7 @@ doppler secrets set AWS_ACCESS_KEY_ID --project template-infra --config dev
 doppler secrets set AWS_SECRET_ACCESS_KEY --project template-infra --config dev
 ```
 
-The two Cloudflare tokens themselves can only be created in the dashboard, because creating a token needs a token. `doppler.yaml` from part 4 gets a second entry with `path: infra`. Once the file has two entries, every entry needs a `path`, so the first one gets `path: ./`, so create this project before you run `pnpm secrets:setup` again, or that command fails on the new entry:
+The two Cloudflare tokens themselves can only be created in the dashboard, because creating a token needs a token. The account ID is not a secret: in the Cloudflare dashboard open Workers & Pages and copy **Account ID** under Account Details ([Cloudflare: find your account ID](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/)). `doppler.yaml` from part 4 gets a second entry with `path: infra`. Once the file has two entries, every entry needs a `path`, so the first one gets `path: ./`, so create this project before you run `pnpm secrets:setup` again, or that command fails on the new entry:
 
 ```yaml
 setup:
