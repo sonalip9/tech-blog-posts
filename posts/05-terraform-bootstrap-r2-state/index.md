@@ -14,7 +14,7 @@ publishedAt: ""
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-- RUN IN CI ONLY: `terraform fmt`, `validate` and `test` pass on Terraform 1.17.3 in the template's CI. `plan` and `apply`, the Cloudflare account and the Doppler `path` entry were NOT run. Fix the HCL and this post to match a real apply, and remove this note. Search for TODO(verify).
+- RUN: `terraform fmt`, `validate` and `test` pass on Terraform 1.17.3 in the template's CI. The author ran the bootstrap `terraform apply` against a real Cloudflare account on 2026-12-05 and it created the R2 bucket (after fixing the token permission and the Doppler variable name). NOT run: `terraform init` against that bucket as a backend, and `plan` in an environment folder. Search for TODO(verify).
 - OPEN QUESTION FROM THE BRIEF, DECIDED HERE: the IaC tool is Terraform (SERIES.md listed it as the default). OpenTofu and Pulumi are in the options table. Sonali to confirm or change.
 - Facts read on 2026-12-03: R2 pricing, R2 token docs, Terraform S3 backend docs, cloudflare provider 5.29.0 (registry JSON), Terraform 1.17.3 (releases index). Re-check before publishing.
 - Unverified: that `use_lockfile` works on R2 (R2 supports conditional writes; whether Terraform's lock uses them was not confirmed).
@@ -230,7 +230,7 @@ doppler run -- terraform apply
 terraform output
 ```
 
-I ran `pnpm secrets:setup` with this file: `doppler configure` reports project `template` at the repo root and `template-infra` inside `infra`. The local `terraform.tfstate` that this creates holds the bucket's name and ID, no secrets. It is git-ignored. Keep a copy somewhere safe, and if you lose it, `terraform import` brings the bucket back.
+I ran this against a real Cloudflare account and it created the bucket `template-terraform-state`. If `apply` answers 403 "Authentication error", the token is valid but lacks the Account → Workers R2 Storage → Edit permission or the right account scope. I ran `pnpm secrets:setup` with this file: `doppler configure` reports project `template` at the repo root and `template-infra` inside `infra`. The local `terraform.tfstate` that this creates holds the bucket's name and ID, no secrets. It is git-ignored. Keep a copy somewhere safe, and if you lose it, `terraform import` brings the bucket back.
 
 ## Step 3: One folder per environment, one state file each
 
