@@ -16,16 +16,16 @@ publishedAt: ""
 <!-- DRAFT NOTES (delete before publishing)
 - NOT RUN: no Terraform CLI, and no Neon, Render, Cloudflare or Doppler account was used. Every resource shape comes from provider docs read on 2026-12-03. Run `terraform test`, then a real `terraform apply` in stg, and correct this post to match. Search for TODO(verify).
 - PLAN CHANGE vs SERIES.md: the plan said "provision Neon, Render and Doppler". Doppler is NOT provisioned by Terraform here (secrets would land in state). Sonali to confirm, or change the series row and ADR-0009.
-- COST: Render's provider accepts paid plans only, so stg and prd cost money. This conflicts with the "free" goal in the brief. Sonali to decide whether stg should exist at all.
+- COST: the module defaults to Render's free plan, as the author's other project does. The provider's docs list paid plans only, so creating a free service is confirmed from that project, not from running this module. Updates to a free service fail on provider 1.9.1 (upstream PR #105).
 - The Neon provider is beta (0.19.0-beta.4). Check for a stable release before publishing; if it shipped v1, update the pin and the post.
-- Render pricing row ($7/month, 512 MB) was read on 2026-12-03; whether it is the `starter` plan was not confirmed.
+- Render's $7/month row was read on 2026-12-03; whether it is the `starter` plan was not confirmed.
 -->
 
 ## In short
 
 - Part 5 built an `environment` module that only named things. Now it creates a Neon project per environment and, for staging and production, a Render web service for the API.
 - Database passwords never pass through Terraform. The official Neon provider hands out connection strings as ephemeral values that are not stored in state, so you copy two URLs into Doppler by hand, once per environment.
-- Render's Terraform provider does not accept the free plan. The module has a cost guardrail, and the dev environment skips the service and runs the API locally.
+- The Render service is on the free plan by default, with a cost guardrail that allows only `free`, `starter` and `standard`. Migrations run in the start command, because the free plan skips Render's pre-deploy command. The dev environment skips the service and runs the API locally.
 - This part changes one thing in the series plan: Terraform does not manage Doppler. The post explains why.
 - The code for this post is tagged [`v0.6.0`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.6.0).
 
@@ -40,8 +40,8 @@ One `terraform apply` per environment creates its database project and, where it
 | Environment | Neon project | Render service | Deploys |
 | --- | --- | --- | --- |
 | `dev` | `template-dev` | none, run the API locally | |
-| `stg` | `template-stg` | `template-stg-api`, starter plan | on every push to `main` |
-| `prd` | `template-prd` | `template-prd-api`, starter plan | on request (part 7) |
+| `stg` | `template-stg` | `template-stg-api`, free plan | on every push to `main` |
+| `prd` | `template-prd` | `template-prd-api`, free plan | on request (part 7) |
 
 Here is the finished state, as far as you can check it without cloud accounts. Clone the tag and run the module's tests, which use mocked providers:
 
@@ -52,7 +52,7 @@ terraform init -backend=false
 terraform test
 ```
 
-An apply is a different matter. The Render provider accepts only paid plans, so `stg` and `prd` cost money, and this post does not ask you to apply them. "The cost of deploying" below explains it. To run what CI runs for the TypeScript code, use `pnpm check` from the repo root. This is what one apply creates:
+An apply is a different matter. It creates real Neon and Render resources, so this post does not ask you to run one. The free plan costs nothing, but it has limits. "The cost of deploying" below lists them. To run what CI runs for the TypeScript code, use `pnpm check` from the repo root. This is what one apply creates:
 
 <!-- Hashnode: upload assets/stg-environment-part-6.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
 ![What one apply creates in stg: terraform apply in envs/stg creates a Neon project (template-stg) and a Render web service (template-stg-api). The connection URLs are copied by hand, once, from the Neon console into the Doppler stg config, which Doppler syncs to Render through its integration. Render runs db:deploy against Neon as its pre-deploy command.](assets/stg-environment-part-6.png)
@@ -65,14 +65,14 @@ An apply is a different matter. The Render provider accepts only paid plans, so 
 | Neon provider | `neondatabase/neon` 0.19.0-beta.4, pinned exactly |
 | Render provider | `render-oss/render` 1.9.1, pinned exactly |
 | Neon | Free plan: 100 projects, 100 CU-hours per project per month, 1 GB storage per project ([plans](https://neon.com/docs/introduction/plans)) |
-| Render | A paid instance for each environment that deploys. See "The cost of deploying" below. |
+| Render | A free web service for each environment that deploys, with limits. See "The cost of deploying" below. |
 | Credentials | `NEON_API_KEY`, `RENDER_API_KEY`, `RENDER_OWNER_ID`, in Doppler with the Cloudflare ones from part 5 |
 
 ### Options for the API host
 
 | Option | Pick it when | Notes |
 | --- | --- | --- |
-| Render (used here) | You want a Node service built from GitHub with a pre-deploy command and a Terraform provider. | The provider only accepts paid plans. |
+| Render (used here) | You want a Node service built from GitHub and a Terraform provider. | The provider's free-plan support has a bug on updates (see below). |
 | Fly.io | You are fine writing a Dockerfile. | Check current pricing and allowances. TODO(verify) |
 | Railway | You like its deploy flow. | No permanent free tier when this was written. TODO(verify) |
 | Google Cloud Run | You already have a Google Cloud project. | Scales to zero. Needs a container image. |
@@ -130,9 +130,8 @@ resource "render_web_service" "api" {
     }
   }
 
-  start_command      = "node apps/api/dist/main.js"
-  pre_deploy_command = "pnpm --filter @template/api db:deploy"
-  health_check_path  = "/health"
+  start_command     = "pnpm --filter @template/api db:deploy && node apps/api/dist/main.js"
+  health_check_path = "/health"
 }
 ```
 
@@ -140,7 +139,7 @@ Three details are worth reading twice.
 
 The build runs Turborepo with a filter, so it builds the API, the shared types and generates the Prisma client first, the same way `pnpm check` does. The start command runs the compiled file from the repository root. We checked the compiled API locally with `node dist/main.js` and a real Postgres in part 3. TODO(verify): the Render build itself was not run.
 
-The pre-deploy command is how migrations reach the database. Render runs it after the build and before the new version goes live, on a separate instance, and a failure fails the whole deploy ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). So a migration that does not apply cleanly stops the release before any traffic sees it. Part 7 builds on this.
+The start command is how migrations reach the database: it runs `db:deploy`, then starts the API. A failed migration exits before the API starts, so the new version never goes live and Render keeps serving the old one. We would normally use Render's pre-deploy command for this, but Render skips it on the free plan ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). Migrate-on-start is the same idea with one cost: every restart re-runs `db:deploy`. It is idempotent and takes a Postgres advisory lock, so that is safe, but a restart waits for it. If you pay for the instance, move the command to `pre_deploy_command`. Part 7 builds on this.
 
 And `auto_deploy = !local.is_production`: staging redeploys on every push to `main`, and production never does. A production release is a decision, and part 7 gives it a button.
 
@@ -164,32 +163,47 @@ The series plan said Terraform would provision Doppler too. It does not, and the
 
 ## Step 3: A cost guardrail, with a test
 
-The brief for this series is a free setup. Render's provider does not accept `free`: its `plan` argument takes `starter`, `standard` and larger plans ([provider docs](https://github.com/render-oss/terraform-provider-render)). So any environment that deploys costs money, and the module should make that hard to get wrong. The guardrail is a validation:
+The brief for this series is a free setup, so the module defaults to Render's free plan. The provider's documentation lists `starter` and larger plans for the `plan` argument ([provider docs](https://github.com/render-oss/terraform-provider-render)), but a free service can be created with `plan = "free"`. That is how my other project runs. Free is a default, and the module should still make a paid plan a deliberate choice. The guardrail is a validation:
 
 ```hcl
 variable "render_plan" {
-  description = "Render instance plan. A cost guardrail: only the two smallest paid plans are allowed."
+  description = "Render instance plan. A cost guardrail: free by default, and only the two smallest paid plans are allowed."
   type        = string
-  default     = "starter"
+  default     = "free"
 
   validation {
-    condition     = contains(["starter", "standard"], var.render_plan)
-    error_message = "render_plan must be starter or standard. Raise this list on purpose if you need more."
+    condition     = contains(["free", "starter", "standard"], var.render_plan)
+    error_message = "render_plan must be free, starter or standard. Raise this list on purpose if you need more."
   }
 }
 ```
 
-A bigger plan needs a one-line change that shows up in a pull request, instead of a typo in a variable file. The test proves the guardrail works, and a second test proves that dev does not create a service at all:
+A bigger plan needs a one-line change that shows up in a pull request, instead of a typo in a variable file. Two tests prove the guardrail works, and a third proves that dev does not create a service at all:
 
 ```hcl
-run "rejects_a_free_render_plan" {
+run "defaults_to_the_free_render_plan" {
   command = plan
 
   variables {
     project     = "template"
     environment = "stg"
     deploy_api  = true
-    render_plan = "free"
+  }
+
+  assert {
+    condition     = render_web_service.api[0].plan == "free"
+    error_message = "The Render plan should default to free."
+  }
+}
+
+run "rejects_a_plan_above_standard" {
+  command = plan
+
+  variables {
+    project     = "template"
+    environment = "stg"
+    deploy_api  = true
+    render_plan = "pro"
   }
 
   expect_failures = [var.render_plan]
@@ -214,7 +228,13 @@ The tests plan against mock providers (`mock_provider "neon" {}` and `mock_provi
 
 ### The cost of deploying
 
-Render's pricing page lists a "Less than 1 CPU, 512 MB RAM" instance at $7 a month ([pricing](https://render.com/pricing), read on 3 December 2026). I could not confirm that this row is the `starter` plan, so check the price in the Render dashboard before you apply. Two services (stg and prd) is the minimum for a staging-and-production setup. Free web services are not an option for production here: they spin down after 15 minutes without traffic and take about a minute to start ([Render: free instances](https://render.com/docs/free)), and the pre-deploy command is only documented for paid services. If cost matters, create `stg` only when you need it and run `terraform destroy` there afterwards.
+The free plan costs nothing, but it has three limits, and you should know them before you apply.
+
+- **Cold starts.** Free web services spin down after 15 minutes without traffic and take about a minute to start ([Render: free instances](https://render.com/docs/free)). That is fine for `stg`. For a production service people depend on, it is not.
+- **No pre-deploy command.** Render skips it on the free plan, which is why the start command runs the migrations (see Step 2).
+- **Updates fail on provider 1.9.1.** The provider sends a `maintenance_mode` field on every create and update, and Render rejects that field for free services. Creating a free service works, but changing it later through Terraform fails until [upstream PR #105](https://github.com/render-oss/terraform-provider-render/pull/105) is released. Until then, change the service in the Render dashboard, or build the provider from that PR (read its diff first). TODO(verify): run a create and then an update against a real free service.
+
+If you move an environment to `starter`, Render's pricing page lists a "Less than 1 CPU, 512 MB RAM" instance at $7 a month ([pricing](https://render.com/pricing), read on 3 December 2026). I could not confirm that this row is the `starter` plan, so check the price in the dashboard first. Then move the migration back to `pre_deploy_command`.
 
 ## Step 4: Wire the environments
 
