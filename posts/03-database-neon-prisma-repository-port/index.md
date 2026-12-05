@@ -14,7 +14,7 @@ publishedAt: ""
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-- The code and the migration were verified against a local Postgres 16 and in CI. The Neon console steps were run on a real free project on 2026-12-05. TODO(verify): the `neonctl` commands in "Neon: one project, one branch per environment" come from the neonctl docs and were not run. Run them once before publishing.
+- The code and the migration were verified against a local Postgres 16 and in CI. The Neon console steps were run on a real free project on 2026-12-05. `neonctl projects create` and `db:deploy` were run on 2026-12-05. TODO(verify): the two `connection-string` lines and `branches create` in "Neon: one project, one branch per environment" come from the neonctl docs and were not run.
 - Neon plan limits were read on 2026-12-03 from neon.com/faqs/free-plan-limits-and-quotas. Re-check before publishing.
 -->
 
@@ -202,7 +202,7 @@ export default defineConfig({
 
 ### Two connection strings
 
-Neon offers a pooled and a direct connection string for the same database. The pooled host name ends in `-pooler`. Neon's advice is to use a direct connection for schema migrations ([Neon: connection pooling](https://neon.com/docs/connect/connection-pooling)). So the app reads `DATABASE_URL`, and the Prisma CLI reads `DIRECT_URL` first and falls back to `DATABASE_URL`. On a local Postgres you set only the first one.
+Neon offers a pooled and a direct connection string for the same database. The pooled host name ends in `-pooler`. Neon's advice is to use a direct connection for schema migrations ([Neon: connection pooling](https://neon.com/docs/connect/connection-pooling)). So the app reads `DATABASE_URL`, and the Prisma CLI reads `DIRECT_URL` first and falls back to `DATABASE_URL`. On a local Postgres you set only the first one. In a test on a free Neon project, `migrate deploy` also worked with only the pooled string set, so the fallback does no harm for a first try. Keep `DIRECT_URL` anyway: the Neon advice above is the one to follow for migrations that hold locks.
 
 ### The first migration
 
@@ -394,18 +394,37 @@ npm install -g neonctl
 neonctl auth
 ```
 
-Then create the project, read both connection strings, apply the migration and add a `dev` branch. Replace `<project-id>` with the id the first command prints. If you belong to more than one Neon organisation, add `--org-id <org-id>` to the first command.
+Then create the project. The CLI asks which organisation to use and offers to save it as your default. It writes that choice, an id and no secret, to a `.neon` file in the current directory. The command prints the project ID and a direct connection string:
 
 ```bash
 neonctl projects create --name template --region-id aws-us-east-2
-neonctl connection-string --project-id <project-id> --pooled   # DATABASE_URL
-neonctl connection-string --project-id <project-id>            # DIRECT_URL
-pnpm --filter @template/api db:deploy
-neonctl branches create --name dev --project-id <project-id>
-neonctl connection-string dev --project-id <project-id> --pooled
 ```
 
-Put the first string in `DATABASE_URL` and the second in `DIRECT_URL` in `apps/api/.env`. The `--pooled` flag only adds `-pooler` to the host name ([neonctl: connection-string](https://github.com/neondatabase/neonctl)). The last command gives the `dev` branch's strings for local work. Production keeps the default branch.
+Copy the project ID from the output into a variable so the next commands stay short. Then write the two strings into `apps/api/.env`, apply the migration and add a `dev` branch:
+
+```bash
+export NEON_PROJECT_ID=<the ID printed above>
+
+echo "DATABASE_URL=$(neonctl connection-string --project-id $NEON_PROJECT_ID --pooled)" >> apps/api/.env
+echo "DIRECT_URL=$(neonctl connection-string --project-id $NEON_PROJECT_ID)" >> apps/api/.env
+
+pnpm --filter @template/api db:deploy
+
+neonctl branches create --name dev --project-id $NEON_PROJECT_ID
+neonctl connection-string dev --project-id $NEON_PROJECT_ID --pooled
+```
+
+Skip the `cp apps/api/.env.example apps/api/.env` step from earlier if you use these commands, or the file ends up with two `DATABASE_URL` lines. The `--pooled` flag only adds `-pooler` to the host name ([neonctl: connection-string](https://github.com/neondatabase/neonctl)). The last command gives the `dev` branch's strings for local work. Production keeps the default branch.
+
+A successful `db:deploy` prints the migration it applied:
+
+```text
+1 migration found in prisma/migrations
+
+Applying migration `20261203114323_create_notes`
+
+All migrations have been successfully applied.
+```
 
 If you prefer the console, open your project and click **Connect**. The "Connect to your branch" dialog has a **Connection pooling** switch. With it off you get the direct string, which is the one for `DIRECT_URL`. Switch it on and the host gains `-pooler`, which is the one for `DATABASE_URL`. **Show password** reveals the password, and **Copy snippet** copies the string. The dialog names the branch it shows, so open it on `dev` for that branch's strings.
 
