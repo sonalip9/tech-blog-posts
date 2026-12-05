@@ -43,6 +43,17 @@ One `terraform apply` per environment creates its database project and, where it
 | `stg` | `template-stg` | `template-stg-api`, starter plan | on every push to `main` |
 | `prd` | `template-prd` | `template-prd-api`, starter plan | on request (part 7) |
 
+Here is the finished state, as far as you can check it without cloud accounts. Clone the tag and run the module's tests, which use mocked providers:
+
+```bash
+git clone --branch v0.6.0 https://github.com/sonalip9/fullstack-monorepo-template.git
+cd fullstack-monorepo-template/infra/modules/environment
+terraform init -backend=false
+terraform test
+```
+
+An apply is a different matter. The Render provider accepts only paid plans, so `stg` and `prd` cost money, and this post does not ask you to apply them. "The cost of deploying" below explains it. To run what CI runs for the TypeScript code, use `pnpm check` from the repo root. This is what one apply creates:
+
 <!-- Hashnode: upload assets/stg-environment-part-6.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
 ![What one apply creates in stg: terraform apply in envs/stg creates a Neon project (template-stg) and a Render web service (template-stg-api). The connection URLs are copied by hand, once, from the Neon console into the Doppler stg config, which Doppler syncs to Render through its integration. Render runs db:deploy against Neon as its pre-deploy command.](assets/stg-environment-part-6.png)
 
