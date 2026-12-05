@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="t d">
   <title id="t">How a secret reaches the app</title>
-  <desc id="d">Doppler, project template with dev, stg and prd configs, injects secrets into the process environment through doppler run. A .env file is the fallback. loadConfig(env) is the one place that reads the environment, and it returns an AppConfig with databaseUrl, port and corsOrigin, which the NestJS modules use.</desc>
+  <desc id="d">Doppler, project template with dev, stg and prd configs, injects secrets into the process environment through doppler run. A .env file is the fallback. Nest ConfigModule is the one place that reads the environment and validates it at startup, and it provides a typed ConfigService with DATABASE_URL, PORT and CORS_ORIGIN to the NestJS modules.</desc>
   <style>@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap');
     .sans{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif}
   </style>
@@ -16,23 +16,23 @@
     <rect x="360" y="60" width="200" height="82" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
     <text x="460" y="107" font-size="18" fill="#1B2B66">process environment</text>
     <rect x="680" y="60" width="240" height="82" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
-    <text x="800" y="96" font-size="18" fill="#1B2B66">loadConfig(env)</text>
-    <text x="800" y="118" font-size="15" font-weight="400" fill="#1B2B66">the one place that reads it</text>
+    <text x="800" y="96" font-size="18" fill="#1B2B66">ConfigModule</text>
+    <text x="800" y="118" font-size="15" font-weight="400" fill="#1B2B66">validates at startup</text>
     <rect x="20" y="260" width="220" height="72" rx="8" fill="#2E5AA7"/>
     <text x="130" y="291" font-size="18" fill="#FBF7F0">.env</text>
     <text x="130" y="313" font-size="15" font-weight="400" fill="#FBF7F0">fallback</text>
     <rect x="360" y="260" width="200" height="72" rx="8" fill="#2E5AA7"/>
     <text x="460" y="302" font-size="18" fill="#FBF7F0">NestJS modules</text>
-    <rect x="680" y="260" width="240" height="82" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
-    <text x="800" y="296" font-size="18" fill="#1B2B66">AppConfig</text>
-    <text x="800" y="318" font-size="15" font-weight="400" fill="#1B2B66">databaseUrl, port, corsOrigin</text>
+    <rect x="660" y="260" width="280" height="82" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
+    <text x="800" y="296" font-size="18" fill="#1B2B66">ConfigService</text>
+    <text x="800" y="318" font-size="15" font-weight="400" fill="#1B2B66">DATABASE_URL, PORT, CORS_ORIGIN</text>
   </g>
   <g stroke="#1B2B66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)">
     <path d="M242 101 H358"/>
     <path d="M562 101 H678"/>
     <path d="M130 258 V200 H440 V144" stroke-dasharray="7 6"/>
     <path d="M800 144 V258"/>
-    <path d="M678 296 H562"/>
+    <path d="M658 296 H562"/>
   </g>
   <g class="sans" font-size="15" fill="#1B2B66">
     <text x="300" y="92" text-anchor="middle">doppler run</text>
