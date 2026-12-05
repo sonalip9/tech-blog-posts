@@ -43,16 +43,8 @@ infra/
     └── prd/
 ```
 
-```mermaid
-flowchart TD
-  boot["infra/bootstrap<br/>local state"] -->|creates| bucket[("R2 bucket<br/>Terraform state")]
-  dev["envs/dev"] -->|"state: envs/dev/terraform.tfstate"| bucket
-  stg["envs/stg"] -->|"state: envs/stg/terraform.tfstate"| bucket
-  prd["envs/prd"] -->|"state: envs/prd/terraform.tfstate"| bucket
-  dev --> mod["modules/environment"]
-  stg --> mod
-  prd --> mod
-```
+<!-- Hashnode: upload assets/state-layout-part-5.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
+![Where Terraform state lives: infra/bootstrap, with local state, creates the R2 bucket that holds Terraform state. The dev, stg and prd environments each keep state in that bucket under envs/<name>/terraform.tfstate, and all three use the shared modules/environment module.](assets/state-layout-part-5.png)
 
 The module has tests you can run on a laptop with no cloud account:
 
