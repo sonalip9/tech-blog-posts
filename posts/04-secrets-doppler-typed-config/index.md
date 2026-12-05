@@ -46,14 +46,8 @@ The API starts with `DATABASE_URL` from Doppler. Without it, the API refuses to 
 ConfigError: Invalid environment: DATABASE_URL is not set. See apps/api/.env.example or run through Doppler.
 ```
 
-```mermaid
-flowchart LR
-  doppler["Doppler<br/>project: template<br/>configs: dev, stg, prd"] -->|"doppler run"| env["process environment"]
-  file[".env (fallback)"] -.-> env
-  env --> load["loadConfig(env)<br/>one place that reads it"]
-  load --> config["AppConfig<br/>databaseUrl, port, corsOrigin"]
-  config --> app["NestJS modules"]
-```
+<!-- Hashnode: upload assets/config-flow-part-4.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
+![How a secret reaches the app: Doppler (project template, configs dev, stg and prd) injects secrets into the process environment through doppler run, with a .env file as fallback. loadConfig(env) is the one place that reads the environment and returns an AppConfig with databaseUrl, port and corsOrigin, which the NestJS modules use.](assets/config-flow-part-4.png)
 
 ## What you need
 
