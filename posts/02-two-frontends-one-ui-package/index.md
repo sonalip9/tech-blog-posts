@@ -40,6 +40,8 @@ pnpm dev:mobile   # Expo, in a second terminal
 
 Open `http://localhost:3001`. The page shows a card with `Status: ok` and the timestamp from the API, in light or dark mode to match your system.
 
+To run what CI runs before you push, use `pnpm check`.
+
 This is the shape of the repo after this part. Everything under `apps/web`, `apps/mobile` and `packages/ui` is new:
 
 <!-- Hashnode: upload assets/repo-after-part-2.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
