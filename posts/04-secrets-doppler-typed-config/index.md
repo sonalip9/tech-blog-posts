@@ -43,7 +43,7 @@ pnpm dev:secrets     # doppler run -- pnpm dev
 The API starts with `DATABASE_URL` from Doppler. Without it, the API refuses to start and says why:
 
 ```text
-Error: Invalid environment: DATABASE_URL must be a postgresql:// URL. See apps/api/.env.example or run through Doppler.
+Error: Invalid environment: DATABASE_URL must be a URL address. See apps/api/.env.example or run through Doppler.
 ```
 
 <!-- Hashnode: upload assets/config-flow-part-4.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
@@ -92,21 +92,21 @@ A connection string contains a password, so an error that echoes the value would
 
 ```ts
 export class EnvironmentVariables {
-  @IsUrl(postgresUrl, { message: 'DATABASE_URL must be a postgresql:// URL' })
+  @IsUrl(postgresUrl)
   DATABASE_URL!: string;
 
   @IsOptional()
-  @IsUrl(postgresUrl, { message: 'DIRECT_URL must be a postgresql:// URL' })
+  @IsUrl(postgresUrl)
   DIRECT_URL?: string;
 
   @Type(() => Number)
-  @IsInt({ message: portMessage })
-  @Min(1, { message: portMessage })
-  @Max(65535, { message: portMessage })
+  @IsInt()
+  @Min(1)
+  @Max(65535)
   PORT: number = DEFAULT_PORT;
 
-  @IsString({ message: 'CORS_ORIGIN must be text' })
-  @IsNotEmpty({ message: 'CORS_ORIGIN must not be empty' })
+  @IsString()
+  @IsNotEmpty()
   CORS_ORIGIN: string = DEFAULT_CORS_ORIGIN;
 }
 ```
@@ -116,18 +116,18 @@ Environment variables are always strings, so `@Type(() => Number)` turns `PORT` 
 ```ts
 export function validate(config: Record<string, unknown>): EnvironmentVariables {
   const env = plainToInstance(EnvironmentVariables, config);
-  const errors = validateSync(env);
+  const errors = validateSync(env, { stopAtFirstError: true });
   if (errors.length > 0) {
-    const problems = new Set(errors.flatMap((error) => Object.values(error.constraints ?? {})));
+    const problems = errors.flatMap((error) => Object.values(error.constraints ?? {}));
     throw new Error(
-      `Invalid environment: ${[...problems].join('; ')}. See apps/api/.env.example or run through Doppler.`,
+      `Invalid environment: ${problems.join('; ')}. See apps/api/.env.example or run through Doppler.`,
     );
   }
   return env;
 }
 ```
 
-The messages are fixed strings, so a value never reaches the log. All problems are reported together, so you fix the environment once instead of once per restart. An empty value, such as `PORT=`, is an error that names the variable.
+`class-validator`'s default messages name the variable, such as `DATABASE_URL must be a URL address`, and never include its value. `stopAtFirstError` keeps it to one message per variable, and all variables are reported together, so you fix the environment once instead of once per restart. An empty value, such as `PORT=`, is an error that names the variable.
 
 `AppModule` registers Nest's `ConfigModule` with that function. The module also reads a `.env` file from the working directory when there is one, and real environment variables win over the file:
 
