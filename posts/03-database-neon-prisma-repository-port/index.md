@@ -34,7 +34,20 @@ The seam rule from part 1 continues: a library that carries behaviour sits behin
 
 ## What you will have at the end
 
-The API has two new endpoints, and the data survives a restart:
+The API from part 2 now stores data. A `notes` resource sits on Postgres on [Neon](https://neon.com) through Prisma 7, behind a repository port, and the notes survive a restart. A blank title gets a `400`. A committed migration creates the `notes` table.
+
+Here is the finished state. Clone the tag, point it at a Postgres database, create the table and start the API. A free Neon project or any local Postgres works, and the Neon steps are further down:
+
+```bash
+git clone --branch v0.3.0 https://github.com/sonalip9/fullstack-monorepo-template.git
+cd fullstack-monorepo-template
+pnpm install
+cp apps/api/.env.example apps/api/.env   # then set DATABASE_URL to your database
+pnpm --filter @template/api db:deploy
+pnpm dev
+```
+
+In a second terminal:
 
 ```bash
 curl -X POST localhost:3000/notes -H 'content-type: application/json' -d '{"title":"hello"}'
@@ -43,7 +56,7 @@ curl localhost:3000/notes
 # [{"id":"6ead205e-...","title":"hello","createdAt":"2026-12-03T11:44:24.071Z"}]
 ```
 
-A blank title gets a `400`. The notes live in a `notes` table that a committed migration creates. The shape of the code:
+To run what CI runs before you push, use `pnpm check`. With `DATABASE_URL` set, it also runs the Prisma half of the contract test. This is the shape of the code:
 
 <!-- Hashnode: upload assets/code-shape-part-3.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
 ![The notes code after part 3: NotesController calls NotesService, which depends on the NotesRepository port. InMemoryNotesRepository (used in tests) and PrismaNotesRepository (in src/database/prisma, talking to Postgres on Neon) both implement the port. packages/types supplies Note and CreateNoteInput to the controller and the port.](assets/code-shape-part-3.png)
