@@ -195,7 +195,7 @@ resource "cloudflare_r2_bucket" "state" {
 
 ### Credentials
 
-Nothing secret goes in a file. The provider reads `CLOUDFLARE_API_TOKEN`. To create buckets the token needs the _Workers R2 Storage Write_ permission, which the dashboard calls Admin Read & Write ([R2 API tokens](https://developers.cloudflare.com/r2/api/tokens/)). A separate R2 token with object read and write gives the S3 access key pair that the backend uses. For R2, the Access Key ID is the token's `id` and the Secret Access Key is the SHA-256 hash of the token's `value`, and the dashboard shows the pair once at creation.
+Nothing secret goes in a file. The provider reads `CLOUDFLARE_API_TOKEN`. To create buckets the token needs the Account → _Workers R2 Storage_ → _Edit_ permission. Create it under My Profile → API Tokens → Create Custom Token ([R2 API tokens](https://developers.cloudflare.com/r2/api/tokens/#permissions)). A separate R2 token with object read and write gives the S3 access key pair that the backend uses. For R2, the Access Key ID is the token's `id` and the Secret Access Key is the SHA-256 hash of the token's `value`, and the dashboard shows the pair once at creation.
 
 All four values live in a second Doppler project, `template-infra`, so the application's configs never hold infrastructure credentials. Create the project and add the four values from the repository root. With a single name and no value, the CLI asks for the value, so a token never lands in your shell history:
 
