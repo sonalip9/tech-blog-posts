@@ -22,7 +22,7 @@ publishedAt: ""
 ## In short
 
 - Parts 5 and 6 created the infrastructure. This part ships code to it. GitHub Actions deploys staging after a push to `main`, but only once the checks pass. Production is a manual workflow that takes a tag and refuses to deploy a commit that did not pass CI.
-- Database migrations run before each deploy, through Render's pre-deploy command, so a broken migration stops the release before it goes live.
+- Database migrations run when the service starts, ahead of the API, so a broken migration stops the release before it goes live.
 - All the calls to Render's API live in one small script with its own tests, and the workflows only call it.
 - A rollback is a button too, and the post is honest about what it does not undo: your database.
 - The code for this post is tagged [`v0.7.0`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.7.0).
@@ -125,21 +125,21 @@ export function deployOutcome(status) {
 }
 ```
 
-`deactivated` counts as a failure while we wait, because it means a newer deploy replaced ours before it went live. `pre_deploy_failed` is the one you want to see when a migration breaks: the deploy fails and the old version keeps serving.
+`deactivated` counts as a failure while we wait, because it means a newer deploy replaced ours before it went live. `pre_deploy_failed` is what a paid instance reports when a pre-deploy migration breaks. On the free plan the migration runs in the start command, so I expect `update_failed` instead (TODO(verify): break a migration on purpose and read the status). Either way the deploy fails and the old version keeps serving.
 
 Run the 16 tests with `pnpm test:scripts`. The key never appears in an error message, and a test checks that too. TODO(verify): Render's reference does not show the response bodies of "create deploy" and "rollback", so the script assumes an `id` and a `status` field, like the deploy objects it does document. Check against a real call.
 
-## Step 3: Migrations before every deploy
+## Step 3: Migrations on every start
 
-You already saw the line in part 6. The Render service has a pre-deploy command:
+You already saw the line in part 6. The Render service runs the migrations as part of its start command:
 
 ```hcl
-pre_deploy_command = "pnpm --filter @template/api db:deploy"
+start_command = "pnpm --filter @template/api db:deploy && node apps/api/dist/main.js"
 ```
 
-Render runs it after the build and before the new version goes live, on a separate instance, and if it fails the whole deploy fails ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). `db:deploy` is `prisma migrate deploy` from part 3: it only applies committed migrations. So the order of a release is build, migrate, switch. If the migration fails, nobody sees the new version.
+`db:deploy` is `prisma migrate deploy` from part 3: it only applies committed migrations, and it takes a Postgres advisory lock, so running it twice is safe. If it fails, the command exits before the API starts, the new version never goes live, and Render keeps serving the old one. So the order of a release is build, migrate, switch, and if the migration fails, nobody sees the new version.
 
-The command is documented as available for paid services only, which is part of why part 6 chose paid plans.
+Render's pre-deploy command would do the same job before the start, but it is documented as available for paid services only, and part 6 uses the free plan ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). The cost of migrate-on-start is that every restart re-runs `db:deploy` and waits for it. If you move to a paid instance, move the command to `pre_deploy_command`.
 
 ## Step 4: Staging after the checks
 
