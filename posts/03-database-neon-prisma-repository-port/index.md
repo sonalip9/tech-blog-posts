@@ -14,7 +14,7 @@ publishedAt: ""
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-- Everything below was verified against a local Postgres 16, not against a real Neon project. Search for "TODO(verify)" and run those steps on a free Neon project first.
+- The code and the migration were verified against a local Postgres 16 and in CI. The Neon console steps were run on a real free project on 2026-12-05. TODO(verify): the `neonctl` commands in "Neon: one project, one branch per environment" come from the neonctl docs and were not run. Run them once before publishing.
 - Neon plan limits were read on 2026-12-03 from neon.com/faqs/free-plan-limits-and-quotas. Re-check before publishing.
 -->
 
@@ -67,7 +67,7 @@ On 3 December 2026 Neon's Free plan listed 100 projects with 10 branches each, 1
 | --- | --- | --- |
 | Neon (used here) | You want free, hosted Postgres with branches you can create per environment. | Scale to zero on the Free plan. A branch is a copy-on-write clone of its parent ([docs](https://neon.com/docs/introduction/branching)). |
 | Supabase | You also want auth, storage and a generated API. | More than this template needs, so more to keep up. |
-| Railway | You like its deploy flow and are fine paying. | No permanent free tier when this was written. TODO(verify) |
+| Railway | You like its deploy flow. | A Free plan with $5 of usage a month and no card, where idle services sleep; its pricing page shows no date ([Railway: plans](https://docs.railway.com/reference/pricing/plans)). |
 | AWS RDS | You already live in AWS. | Costs while idle and needs networking set up. |
 | Local Docker Postgres | You only need development. | Free and fast, but gives no hosted environment for later parts. |
 
@@ -202,7 +202,7 @@ export default defineConfig({
 
 ### Two connection strings
 
-Neon offers a pooled and a direct connection string for the same database. The pooled host name ends in `-pooler`. Neon's advice is to use a direct connection for schema migrations ([Neon: connection pooling](https://neon.com/docs/connect/connection-pooling)). So the app reads `DATABASE_URL`, and the Prisma CLI reads `DIRECT_URL` first and falls back to `DATABASE_URL`. On a local Postgres you set only the first one. TODO(verify): confirm on a real Neon project that `migrate deploy` works through `DIRECT_URL` and the app through the pooled string.
+Neon offers a pooled and a direct connection string for the same database. The pooled host name ends in `-pooler`. Neon's advice is to use a direct connection for schema migrations ([Neon: connection pooling](https://neon.com/docs/connect/connection-pooling)). So the app reads `DATABASE_URL`, and the Prisma CLI reads `DIRECT_URL` first and falls back to `DATABASE_URL`. On a local Postgres you set only the first one.
 
 ### The first migration
 
@@ -383,16 +383,31 @@ services:
 - run: pnpm lint
 ```
 
-Because CI runs `db:deploy`, a migration that does not apply cleanly to an empty database fails the pull request. The container is thrown away after each run, so the contract test can insert as many rows as it likes. TODO(verify): this workflow was not run on GitHub Actions when the post was drafted. Check the first run on the PR.
+Because CI runs `db:deploy`, a migration that does not apply cleanly to an empty database fails the pull request. The container is thrown away after each run, so the contract test can insert as many rows as it likes.
 
 ## Neon: one project, one branch per environment
 
-TODO(verify): the steps in this section were not run against a real Neon project. Do them once and screenshot or note the exact console labels before publishing.
+The quickest route is the Neon CLI, because a command stays valid longer than a screenshot of a console. Install it and sign in once:
 
-1. Create a free Neon project and copy the connection strings. The pooled one has `-pooler` in its host, the direct one does not.
-2. Put the pooled string in `DATABASE_URL` and the direct string in `DIRECT_URL` in `apps/api/.env`.
-3. Run `pnpm --filter @template/api db:deploy` to create the table.
-4. Create a second branch called `dev` from the console and use its strings for local work. Production keeps the default branch.
+```bash
+npm install -g neonctl
+neonctl auth
+```
+
+Then create the project, read both connection strings, apply the migration and add a `dev` branch. Replace `<project-id>` with the id the first command prints. If you belong to more than one Neon organisation, add `--org-id <org-id>` to the first command.
+
+```bash
+neonctl projects create --name template --region-id aws-us-east-2
+neonctl connection-string --project-id <project-id> --pooled   # DATABASE_URL
+neonctl connection-string --project-id <project-id>            # DIRECT_URL
+pnpm --filter @template/api db:deploy
+neonctl branches create --name dev --project-id <project-id>
+neonctl connection-string dev --project-id <project-id> --pooled
+```
+
+Put the first string in `DATABASE_URL` and the second in `DIRECT_URL` in `apps/api/.env`. The `--pooled` flag only adds `-pooler` to the host name ([neonctl: connection-string](https://github.com/neondatabase/neonctl)). The last command gives the `dev` branch's strings for local work. Production keeps the default branch.
+
+If you prefer the console, open your project and click **Connect**. The "Connect to your branch" dialog has a **Connection pooling** switch. With it off you get the direct string, which is the one for `DIRECT_URL`. Switch it on and the host gains `-pooler`, which is the one for `DATABASE_URL`. **Show password** reveals the password, and **Copy snippet** copies the string. The dialog names the branch it shows, so open it on `dev` for that branch's strings.
 
 A Neon branch is a copy-on-write clone, so you can try a risky migration on `dev` and delete the branch afterwards. The Free plan allows 10 branches per project. Part 6 creates a Neon project for each environment with Terraform instead of by hand.
 
