@@ -33,17 +33,8 @@ This is part 7 of a series on building a fullstack TypeScript monorepo in your o
 
 ## What you will have at the end
 
-```mermaid
-flowchart LR
-  push["push to main"] --> ci["ci.yml<br/>check + terraform"]
-  ci -->|green| stg["deploy-staging job<br/>Render API"]
-  tag["git tag v0.7.1"] --> rel["Release to production<br/>(manual, gated)"]
-  rel -->|"CI green for this commit?"| prd["Render API: deploy that commit"]
-  stg --> pre["pre-deploy:<br/>prisma migrate deploy"]
-  prd --> pre
-  pre --> live["new version live"]
-  bad["something is wrong"] --> rb["Roll back production<br/>(manual)"]
-```
+<!-- Hashnode: upload assets/release-flow-part-7.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
+![How code reaches staging and production: a push to main runs ci.yml (check and terraform), and when it is green the deploy-staging job deploys the Render API. A tag such as v0.7.1 plus the manual, gated Release to production workflow deploys that commit to production if CI was green for it. Both deploys run prisma migrate deploy as the pre-deploy step before the new version is live. A manual Roll back production workflow handles the case where something is wrong.](assets/release-flow-part-7.png)
 
 | Environment | Trigger | Gate |
 | --- | --- | --- |
