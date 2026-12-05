@@ -43,14 +43,8 @@ One `terraform apply` per environment creates its database project and, where it
 | `stg` | `template-stg` | `template-stg-api`, starter plan | on every push to `main` |
 | `prd` | `template-prd` | `template-prd-api`, starter plan | on request (part 7) |
 
-```mermaid
-flowchart LR
-  tf["terraform apply<br/>envs/stg"] --> neon["Neon project<br/>template-stg"]
-  tf --> render["Render web service<br/>template-stg-api"]
-  neonconsole["Neon console<br/>(connection URLs)"] -.->|"copy by hand, once"| doppler["Doppler config<br/>stg"]
-  doppler -->|"Render integration"| render
-  render -->|"pre-deploy: db:deploy"| neon
-```
+<!-- Hashnode: upload assets/stg-environment-part-6.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
+![What one apply creates in stg: terraform apply in envs/stg creates a Neon project (template-stg) and a Render web service (template-stg-api). The connection URLs are copied by hand, once, from the Neon console into the Doppler stg config, which Doppler syncs to Render through its integration. Render runs db:deploy against Neon as its pre-deploy command.](assets/stg-environment-part-6.png)
 
 ## What you need
 
