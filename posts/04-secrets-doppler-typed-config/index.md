@@ -22,7 +22,7 @@ publishedAt: ""
 ## In short
 
 - Part 3 left `DATABASE_URL` in a `.env` file. We move it into [Doppler](https://www.doppler.com), so local development starts with `doppler run -- pnpm dev` and no secret is written to disk.
-- The API never imports Doppler. It reads environment variables through one function, `loadConfig`, which checks them at startup and names every missing or invalid variable in one error, without printing a value.
+- The API never imports Doppler. It reads environment variables through Nest's own `ConfigModule`, with the rules written as `class-validator` decorators. It checks them at startup and names every missing or invalid variable in one error, without printing a value.
 - A Turborepo setting from part 3 turns out to matter more now: strict environment mode hides variables from tasks.
 - The code for this post is tagged [`v0.4.0`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.4.0).
 
@@ -43,11 +43,11 @@ pnpm dev:secrets     # doppler run -- pnpm dev
 The API starts with `DATABASE_URL` from Doppler. Without it, the API refuses to start and says why:
 
 ```text
-ConfigError: Invalid environment: DATABASE_URL is not set. See apps/api/.env.example or run through Doppler.
+Error: Invalid environment: DATABASE_URL must be a postgresql:// URL. See apps/api/.env.example or run through Doppler.
 ```
 
 <!-- Hashnode: upload assets/config-flow-part-4.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
-![How a secret reaches the app: Doppler (project template, configs dev, stg and prd) injects secrets into the process environment through doppler run, with a .env file as fallback. loadConfig(env) is the one place that reads the environment and returns an AppConfig with databaseUrl, port and corsOrigin, which the NestJS modules use.](assets/config-flow-part-4.png)
+![How a secret reaches the app: Doppler (project template, configs dev, stg and prd) injects secrets into the process environment through doppler run, with a .env file as fallback. Nest's ConfigModule is the one place that reads the environment. It validates it at startup and hands a typed ConfigService, with DATABASE_URL, PORT and CORS_ORIGIN, to the NestJS modules.](assets/config-flow-part-4.png)
 
 ## What you need
 
@@ -59,7 +59,7 @@ Everything from the earlier parts, plus a free Doppler account and the Doppler C
 | Doppler plan | Developer: free for 3 users, 10 projects, 4 environments per project, 50 service tokens ([pricing page](https://www.doppler.com/pricing), read on 3 December 2026) |
 | Everything else | unchanged since `v0.3.0` |
 
-Install the CLI with `brew install dopplerhq/cli/doppler` on macOS, `winget install doppler.doppler` on Windows, or the install script on Linux. The [CLI page](https://docs.doppler.com/docs/cli) has the exact commands.
+The install commands are in step 2.
 
 ### Options for secrets
 
@@ -70,64 +70,85 @@ Install the CLI with `brew install dopplerhq/cli/doppler` on macOS, `winget inst
 | 1Password CLI | You already pay for 1Password. | `op run` with a file of `op://` references. |
 | `.env` plus GitHub secrets | One developer, one environment. | Nothing to sign up for, but values drift between laptop, CI and host. |
 
-## Step 1: Make the app read its environment in one place
+## Step 1: Let Nest read and check the environment
 
-We start in the code, before any tool, and with a test. The goal is one function that turns the environment into a typed object and fails clearly. This is one of the tests:
+We start in the code, before any tool. Nest ships a configuration module, so the API does not need its own loader. Add it with the two packages its documentation uses for validation ([Nest: configuration](https://docs.nestjs.com/techniques/configuration)):
+
+```bash
+pnpm --filter @template/api add @nestjs/config class-validator class-transformer
+```
+
+The tests come first. This is one of them:
 
 ```ts
 it('never puts a secret value in the error message', () => {
-  try {
-    loadConfig({ DATABASE_URL: 'mysql://user:hunter2@localhost/db' });
-    expect.unreachable();
-  } catch (error) {
-    expect((error as ConfigError).message).not.toContain('hunter2');
-  }
+  expect(() =>
+    validate({ DATABASE_URL: 'mysql://user:hunter2@localhost/db', PORT: 'hunter3' }),
+  ).toThrow(expect.objectContaining({ message: expect.not.stringMatching(/hunter/) }));
 });
 ```
 
-A connection string contains a password, so an error that echoes the value would put a secret into a log. The function checks the shape and reports only the variable's name. This is the core of [`app-config.ts`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.4.0/apps/api/src/config/app-config.ts):
+A connection string contains a password, so an error that echoes the value would put a secret into a log. The rules are decorators on a class, not hand-written checks. This is the core of [`environment.ts`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.4.0/apps/api/src/config/environment.ts):
 
 ```ts
-export function loadConfig(env: Env): AppConfig {
-  const problems: string[] = [];
-  const read = (name: string): string | undefined => {
-    const value = env[name];
-    return value === undefined || value === '' ? undefined : value;
-  };
+export class EnvironmentVariables {
+  @IsUrl(postgresUrl, { message: 'DATABASE_URL must be a postgresql:// URL' })
+  DATABASE_URL!: string;
 
-  const databaseUrl = read('DATABASE_URL');
-  if (databaseUrl === undefined) {
-    problems.push('DATABASE_URL is not set');
-  } else if (!/^postgres(ql)?:\/\//.test(databaseUrl)) {
-    problems.push('DATABASE_URL must be a postgresql:// URL');
-  }
+  @IsOptional()
+  @IsUrl(postgresUrl, { message: 'DIRECT_URL must be a postgresql:// URL' })
+  DIRECT_URL?: string;
 
-  const rawPort = read('PORT');
-  const port = rawPort === undefined ? DEFAULT_PORT : Number(rawPort);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    problems.push('PORT must be a whole number from 1 to 65535');
-  }
+  @Type(() => Number)
+  @IsInt({ message: portMessage })
+  @Min(1, { message: portMessage })
+  @Max(65535, { message: portMessage })
+  PORT: number = DEFAULT_PORT;
 
-  if (problems.length > 0) {
-    throw new ConfigError(
-      `Invalid environment: ${problems.join('; ')}. See apps/api/.env.example or run through Doppler.`,
-    );
-  }
-  // ...
+  @IsString({ message: 'CORS_ORIGIN must be text' })
+  @IsNotEmpty({ message: 'CORS_ORIGIN must not be empty' })
+  CORS_ORIGIN: string = DEFAULT_CORS_ORIGIN;
 }
 ```
 
-Two details matter. All problems are collected and reported together, so you fix the environment once instead of once per restart. And an empty string counts as missing: tools that export an empty variable are a common source of confusing connection errors.
+Environment variables are always strings, so `@Type(() => Number)` turns `PORT` into a number before the checks run. A default is a plain property initializer. The only code we write is the small `validate` function that Nest's documentation shows. It builds the class from the environment, runs `class-validator` and throws one error with every message:
 
-`AppConfig` is a small class with readonly fields. A class is also a Nest injection token, so a global `ConfigModule` provides it and the database module asks for it:
+```ts
+export function validate(config: Record<string, unknown>): EnvironmentVariables {
+  const env = plainToInstance(EnvironmentVariables, config);
+  const errors = validateSync(env);
+  if (errors.length > 0) {
+    const problems = new Set(errors.flatMap((error) => Object.values(error.constraints ?? {})));
+    throw new Error(
+      `Invalid environment: ${[...problems].join('; ')}. See apps/api/.env.example or run through Doppler.`,
+    );
+  }
+  return env;
+}
+```
+
+The messages are fixed strings, so a value never reaches the log. All problems are reported together, so you fix the environment once instead of once per restart. An empty value, such as `PORT=`, is an error that names the variable.
+
+`AppModule` registers Nest's `ConfigModule` with that function. The module also reads a `.env` file from the working directory when there is one, and real environment variables win over the file:
+
+```ts
+@Module({
+  imports: [ConfigModule.forRoot({ isGlobal: true, validate }), NotesModule],
+  controllers: [HealthController],
+})
+export class AppModule {}
+```
+
+Code that needs a value asks Nest's `ConfigService`. The second type argument says the values were validated, so `get` never returns `undefined`:
 
 ```ts
 @Module({
   providers: [
     {
       provide: NotesRepository,
-      inject: [AppConfig],
-      useFactory: (config: AppConfig) => new PrismaNotesRepository(config.databaseUrl),
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<EnvironmentVariables, true>) =>
+        new PrismaNotesRepository(config.get('DATABASE_URL', { infer: true })),
     },
   ],
   exports: [NotesRepository],
@@ -135,23 +156,24 @@ Two details matter. All problems are collected and reported together, so you fix
 export class DatabaseModule {}
 ```
 
-`main.ts` no longer touches `process.env` at all. It asks for the config and uses it:
+`main.ts` no longer touches `process.env`. It asks for the same service:
 
 ```ts
-const config = app.get(AppConfig);
-enableCors(app, config.corsOrigin);
-await app.listen(config.port);
+const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
+enableCors(app, config.get('CORS_ORIGIN', { infer: true }));
+await app.listen(config.get('PORT', { infer: true }));
 ```
 
-### A test helper, because the rule of three arrived
+### A test helper, and a catch
 
-Three e2e files now each built the testing module the same way, and each needed the config overridden as well as the repository. That is the third copy, so the setup moved into `test/test-app.ts`:
+Three e2e files each built the testing module the same way, so the setup moved into `test/test-app.ts`, by the rule of three. There is one catch. `ConfigModule.forRoot` checks the environment when `AppModule` is imported, so a test needs `DATABASE_URL` set before that import. The helper sets a fake value if none exists, then imports the module:
 
 ```ts
+process.env['DATABASE_URL'] ??= 'postgresql://test:test@localhost:5432/test';
+const { AppModule } = await import('../src/app.module.js');
+
 export async function createTestApp(): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(AppConfig)
-    .useValue(testConfig)
     .overrideProvider(NotesRepository)
     .useValue(new InMemoryNotesRepository())
     .compile();
@@ -159,9 +181,22 @@ export async function createTestApp(): Promise<INestApplication> {
 }
 ```
 
+The value is never used to connect, because the repository is replaced by the in-memory fake. A real `DATABASE_URL`, if you have one, is left alone.
+
 ## Step 2: Set up Doppler
 
-Part 3 left the two Neon connection strings in `apps/api/.env`. This step moves them into Doppler and then deletes that file, so you can see that the values now come from Doppler. Install the [Doppler CLI](https://docs.doppler.com/docs/install-cli) and sign in once:
+Part 3 left the two Neon connection strings in `apps/api/.env`. This step moves them into Doppler and then deletes that file, so you can see that the values now come from Doppler. Run every `pnpm` command in this post from the repository root. `secrets:setup` is a root script, so from `apps/api` pnpm answers `Command "secrets:setup" not found`.
+
+First install the Doppler CLI ([install page](https://docs.doppler.com/docs/install-cli)). Pick the line for your system:
+
+```bash
+brew install dopplerhq/cli/doppler                      # macOS
+scoop bucket add doppler https://github.com/DopplerHQ/scoop-doppler.git && scoop install doppler   # Windows
+(curl -Ls --tlsv1.2 --proto "=https" --retry 3 https://cli.doppler.com/install.sh || wget -t 3 -qO- https://cli.doppler.com/install.sh) | sh   # Linux
+doppler --version
+```
+
+Then sign in once. It opens a browser:
 
 ```bash
 doppler login
@@ -212,13 +247,13 @@ The API starts and `curl localhost:3000/notes` answers, so the values came from 
 
 ## Why there is no adapter folder this time
 
-Parts 2 and 3 each ended with a folder, a lint rule and a swap note. Doppler needs none of the first two. The app imports no Doppler package. Doppler's whole interface to the code is the process environment, and `loadConfig` is the only reader of it. That is already a seam, and it is a stricter one than a lint rule, because there is nothing to import.
+Parts 2 and 3 each ended with a folder, a lint rule and a swap note. Doppler needs none of the first two. The app imports no Doppler package. Doppler's whole interface to the code is the process environment, and Nest's `ConfigModule` is the only reader of it. That is already a seam, and it is a stricter one than a lint rule, because there is nothing to import.
 
 The swap note still exists ([`docs/swapping/secrets.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.4.0/docs/swapping/secrets.md)). Changing the tool means changing two scripts and one YAML file. The ADR says this out loud, so the missing lint rule reads as a decision, not an oversight ([ADR-0007](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.4.0/docs/adr/0007-secrets-in-doppler-and-a-typed-config.md)).
 
 ## Gotcha: Turborepo hides your secrets
 
-Part 3's fix for the test task has a twin here. `doppler run -- pnpm dev` sets the variables for `pnpm`, which starts Turborepo, which starts the API. Turborepo's strict environment mode only passes variables that a task declares. If `DATABASE_URL` were missing from the task's `passThroughEnv`, the API would start without it and fail with the `ConfigError` above, even though Doppler had set it.
+Part 3's fix for the test task has a twin here. `doppler run -- pnpm dev` sets the variables for `pnpm`, which starts Turborepo, which starts the API. Turborepo's strict environment mode only passes variables that a task declares. If `DATABASE_URL` were missing from the task's `passThroughEnv`, the API would start without it and fail with the error above, even though Doppler had set it.
 
 The `dev` task in `turbo.json` declares them:
 
@@ -228,7 +263,7 @@ The `dev` task in `turbo.json` declares them:
 }
 ```
 
-The rule for new variables: add them to `loadConfig`, to `.env.example` and to the `env` or `passThroughEnv` of every Turborepo task that needs them. `AGENTS.md` in the template says so.
+The rule for new variables: add them to `EnvironmentVariables`, to `.env.example` and to the `env` or `passThroughEnv` of every Turborepo task that needs them. `AGENTS.md` in the template says so.
 
 ## Check it without Doppler
 
@@ -252,14 +287,14 @@ A token is passed as `DOPPLER_TOKEN`, and `doppler run -- <command>` then reads 
 | Layer | Used here | Alternatives | Effort to change |
 | --- | --- | --- | --- |
 | Secrets manager | Doppler CLI | Infisical, 1Password CLI, `.env` plus GitHub secrets | Two scripts and one YAML file, plus moving the values. Minutes. |
-| Config reading | `loadConfig` with a hand-written check | A schema library such as zod | Rewrite one file. Worth it once there are more than a handful of variables. |
-| Fallback | `.env` loaded with `process.loadEnvFile` | Remove it, to make Doppler mandatory | Delete `loadEnv()` and its two callers. |
+| Config reading | Nest `ConfigModule` with `class-validator` decorators | A Joi schema (Nest's docs show it too), or zod inside the same `validate` option | Rewrite one file, `environment.ts`. |
+| Fallback | `.env` read by `ConfigModule` | Remove it, to make Doppler mandatory | Set `ignoreEnvFile: true` in `forRoot`. |
 
 ## What I would do differently
 
 First, I could not run the Doppler CLI where I wrote this, so the commands come from Doppler's documentation and are marked in the draft. The environment path itself was run.
 
-Second, the hand-written checks in `loadConfig` are fine for four variables. At ten I would use a schema library, and the function's signature would not change. I did not add a dependency for four `if` statements.
+Second, my first version was a hand-written loader with its own error class and tests. That was about fifty lines that Nest's `ConfigModule` and `class-validator` already cover, so I deleted it. I should have looked at what the framework ships before writing a validator.
 
 Third, a second `.env` fallback means two ways to start the API, and two ways is one more than I would like. I kept it so that someone without a Doppler account can still try the template. If you do not need that, delete it.
 
@@ -285,7 +320,7 @@ So far everything runs on your machine. In parts 5 and 6 the infrastructure beco
 
 - Doppler: [CLI](https://docs.doppler.com/docs/cli), [default environments](https://docs.doppler.com/docs/default-environments), [service tokens](https://docs.doppler.com/docs/service-tokens), [pricing](https://www.doppler.com/pricing)
 - Turborepo: [environment variables](https://turborepo.dev/docs/crafting-your-repository/using-environment-variables)
-- Node.js: [`process.loadEnvFile`](https://nodejs.org/api/process.html#processloadenvfilepath)
+- NestJS: [configuration](https://docs.nestjs.com/techniques/configuration), [`class-validator`](https://github.com/typestack/class-validator)
 - NestJS: [custom providers](https://docs.nestjs.com/fundamentals/custom-providers)
 
 **Template files at `v0.4.0`**
