@@ -34,17 +34,28 @@ The seam rule says a library that carries behaviour sits behind a module we own.
 
 ## What you will have at the end
 
+Part 3 left `DATABASE_URL` in a `.env` file. Now the API reads its settings through Nest's `ConfigModule`, and the values come from Doppler, so no secret is written to disk. Without a valid `DATABASE_URL`, the API refuses to start and says why.
+
+Here is the finished state. Clone the tag and run the checks:
+
 ```bash
-doppler login
-pnpm secrets:setup   # reads doppler.yaml
-pnpm dev:secrets     # doppler run -- pnpm dev
+git clone --branch v0.4.0 https://github.com/sonalip9/fullstack-monorepo-template.git
+cd fullstack-monorepo-template
+pnpm install
+pnpm check
 ```
 
-The API starts with `DATABASE_URL` from Doppler. Without it, the API refuses to start and says why:
+`pnpm check` runs what CI runs. Then start the API with no `DATABASE_URL` set and no `apps/api/.env` file, to see it fail clearly:
+
+```bash
+pnpm dev
+```
 
 ```text
 Error: Invalid environment: DATABASE_URL must be a URL address. See apps/api/.env.example or run through Doppler.
 ```
+
+With the Doppler project from step 2, `pnpm dev:secrets` starts the API with the secrets injected. This is how a secret reaches the app:
 
 <!-- Hashnode: upload assets/config-flow-part-4.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
 ![How a secret reaches the app: Doppler (project template, configs dev, stg and prd) injects secrets into the process environment through doppler run, with a .env file as fallback. Nest's ConfigModule is the one place that reads the environment. It validates it at startup and hands a typed ConfigService, with DATABASE_URL, PORT and CORS_ORIGIN, to the NestJS modules.](assets/config-flow-part-4.png)
