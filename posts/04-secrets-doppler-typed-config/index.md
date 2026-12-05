@@ -14,7 +14,7 @@ publishedAt: ""
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-- The Doppler CLI could not be installed where this draft was written, so `doppler login`, `doppler setup` and `doppler run` were NOT run. The same environment-injection path was checked with plain environment variables (see "Check it without Doppler"). Run every TODO(verify) step with a real free Doppler account first.
+- The Doppler commands in Step 2 were run by the author with a real free account on 2026-12-05 and passed. Only the `stg` and `prd` config names are unconfirmed (see below).
 - Doppler plan limits were read on 2026-12-03 from doppler.com/pricing (no date on the page). Re-check before publishing.
 - Config slugs dev, stg, prd are assumed. Doppler's docs confirm the three default environments and a token example with `prd`, but not the other two slugs.
 -->
@@ -254,7 +254,7 @@ pnpm secrets:setup
 pnpm dev:secrets
 ```
 
-The API starts and `curl localhost:3000/notes` answers, so the values came from Doppler. TODO(verify): run every command in this step with a real Doppler account, and confirm that a new project has the configs `dev`, `stg` and `prd`.
+The API starts and `curl localhost:3000/notes` answers, so the values came from Doppler.
 
 ## Why there is no adapter folder this time
 
