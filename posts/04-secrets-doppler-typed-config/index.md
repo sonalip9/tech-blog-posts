@@ -161,11 +161,27 @@ export async function createTestApp(): Promise<INestApplication> {
 
 ## Step 2: Set up Doppler
 
-TODO(verify): do these steps with a real account and note the exact dashboard labels.
+Part 3 left the two Neon connection strings in `apps/api/.env`. This step moves them into Doppler and then deletes that file, so you can see that the values now come from Doppler. Install the [Doppler CLI](https://docs.doppler.com/docs/install-cli) and sign in once:
 
-1. Create a Doppler project named `template` (use your own name and change it in `doppler.yaml`). A new project has three default environments: Development, Staging and Production ([Doppler: default environments](https://docs.doppler.com/docs/default-environments)). We use the configs `dev`, `stg` and `prd`.
-2. In `dev`, add `DATABASE_URL`, and `DIRECT_URL` if you use Neon's pooled string. Add `CORS_ORIGIN` only if it differs from the default.
-3. Add the same names to `stg` and `prd` with their own values when those environments exist (part 6).
+```bash
+doppler login
+```
+
+Create a project named `template` (use your own name and change it in `doppler.yaml`). A new project has three default environments, Development, Staging and Production ([Doppler: default environments](https://docs.doppler.com/docs/default-environments)). We use the configs `dev`, `stg` and `prd`.
+
+```bash
+doppler projects create template --description "Template app"
+```
+
+Next, fill `dev` straight from Neon. This reuses the `NEON_PROJECT_ID` variable from part 3 and never writes the strings to a file:
+
+```bash
+doppler secrets set --project template --config dev \
+  "DATABASE_URL=$(neonctl connection-string --project-id $NEON_PROJECT_ID --pooled)" \
+  "DIRECT_URL=$(neonctl connection-string --project-id $NEON_PROJECT_ID)"
+```
+
+The shell fills in the two strings before Doppler starts, so they appear briefly in the process list on your machine. On a shared machine, type them into the dashboard instead. Add `CORS_ORIGIN` only if it differs from the default, and add the same names to `stg` and `prd` with their own values when those environments exist (part 6).
 
 A file in the repo tells the CLI which project and config to use, so nobody has to pick them by hand. This is [`doppler.yaml`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.4.0/doppler.yaml):
 
@@ -183,6 +199,16 @@ setup:
 ```
 
 `doppler run -- <command>` starts the command with the config's secrets as environment variables. Nothing is written to disk, and when the process ends the values are gone.
+
+Now remove the file from part 3 and start the API through Doppler:
+
+```bash
+rm apps/api/.env
+pnpm secrets:setup
+pnpm dev:secrets
+```
+
+The API starts and `curl localhost:3000/notes` answers, so the values came from Doppler. TODO(verify): run every command in this step with a real Doppler account, and confirm that a new project has the configs `dev`, `stg` and `prd`.
 
 ## Why there is no adapter folder this time
 
