@@ -228,7 +228,7 @@ doppler run -- terraform apply
 terraform output
 ```
 
-TODO(verify): the monorepo `path` form is from Doppler's CLI page, but was not run. The local `terraform.tfstate` that this creates holds the bucket's name and ID, no secrets. It is git-ignored. Keep a copy somewhere safe, and if you lose it, `terraform import` brings the bucket back.
+I ran `pnpm secrets:setup` with this file: `doppler configure` reports project `template` at the repo root and `template-infra` inside `infra`. The local `terraform.tfstate` that this creates holds the bucket's name and ID, no secrets. It is git-ignored. Keep a copy somewhere safe, and if you lose it, `terraform import` brings the bucket back.
 
 ## Step 3: One folder per environment, one state file each
 
