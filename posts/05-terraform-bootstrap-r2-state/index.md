@@ -14,7 +14,7 @@ publishedAt: ""
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-- NOT RUN: the Terraform CLI could not be used where this draft was written. Nothing below was run through `terraform fmt`, `validate`, `test`, `plan` or `apply`, and no Cloudflare account was used. CI on the template PR is the first check. Fix the HCL and this post to match whatever CI and a real apply show, and remove this note when done.
+- RUN IN CI ONLY: `terraform fmt`, `validate` and `test` pass on Terraform 1.17.3 in the template's CI. `plan` and `apply`, the Cloudflare account and the Doppler `path` entry were NOT run. Fix the HCL and this post to match a real apply, and remove this note. Search for TODO(verify).
 - OPEN QUESTION FROM THE BRIEF, DECIDED HERE: the IaC tool is Terraform (SERIES.md listed it as the default). OpenTofu and Pulumi are in the options table. Sonali to confirm or change.
 - Facts read on 2026-12-03: R2 pricing, R2 token docs, Terraform S3 backend docs, cloudflare provider 5.29.0 (registry JSON), Terraform 1.17.3 (releases index). Re-check before publishing.
 - Unverified: that `use_lockfile` works on R2 (R2 supports conditional writes; whether Terraform's lock uses them was not confirmed).
@@ -154,7 +154,7 @@ run "rejects_an_unknown_environment" {
 }
 ```
 
-The second test matters because it checks the guardrail itself: the typo `prod` must not get through. Run all of them with `terraform test` ([Terraform: tests](https://developer.hashicorp.com/terraform/language/tests)). TODO(verify): run this, and adjust the test file if the CLI disagrees.
+The second test matters because it checks the guardrail itself: the typo `prod` must not get through. Run all of them with `terraform test` ([Terraform: tests](https://developer.hashicorp.com/terraform/language/tests)).
 
 ## Step 2: The bootstrap problem
 
@@ -197,7 +197,17 @@ resource "cloudflare_r2_bucket" "state" {
 
 Nothing secret goes in a file. The provider reads `CLOUDFLARE_API_TOKEN`. To create buckets the token needs the _Workers R2 Storage Write_ permission, which the dashboard calls Admin Read & Write ([R2 API tokens](https://developers.cloudflare.com/r2/api/tokens/)). A separate R2 token with object read and write gives the S3 access key pair that the backend uses. For R2, the Access Key ID is the token's `id` and the Secret Access Key is the SHA-256 hash of the token's `value`, and the dashboard shows the pair once at creation.
 
-All four values live in a second Doppler project, `template-infra`, so the application's configs never hold infrastructure credentials. `doppler.yaml` from part 4 gets a second entry with `path: infra`:
+All four values live in a second Doppler project, `template-infra`, so the application's configs never hold infrastructure credentials. Create the project and add the four values from the repository root. With a single name and no value, the CLI asks for the value, so a token never lands in your shell history:
+
+```bash
+doppler projects create template-infra --description "Terraform credentials"
+doppler secrets set CLOUDFLARE_API_TOKEN --project template-infra --config dev
+doppler secrets set TF_VAR_cloudflare_account_id --project template-infra --config dev
+doppler secrets set AWS_ACCESS_KEY_ID --project template-infra --config dev
+doppler secrets set AWS_SECRET_ACCESS_KEY --project template-infra --config dev
+```
+
+The two Cloudflare tokens themselves can only be created in the dashboard, because creating a token needs a token. `doppler.yaml` from part 4 gets a second entry with `path: infra`, so create this project before you run `pnpm secrets:setup` again, or that command fails on the new entry:
 
 ```yaml
 setup:
