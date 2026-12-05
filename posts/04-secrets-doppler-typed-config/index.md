@@ -14,9 +14,8 @@ publishedAt: ""
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-- The Doppler commands in Step 2 were run by the author with a real free account on 2026-12-05 and passed. Only the `stg` and `prd` config names are unconfirmed (see below).
+- The Doppler commands in Step 2 were run by the author with a real free account on 2026-12-05 and passed. The `stg` and `prd` config names were confirmed by the author.
 - Doppler plan limits were read on 2026-12-03 from doppler.com/pricing (no date on the page). Re-check before publishing.
-- Config slugs dev, stg, prd are assumed. Doppler's docs confirm the three default environments and a token example with `prd`, but not the other two slugs.
 -->
 
 ## In short
