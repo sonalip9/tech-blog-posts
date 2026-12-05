@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" width="1000" height="440" role="img" aria-labelledby="t d">
+  <title id="t">The shape of the notes code</title>
+  <desc id="d">NotesController calls NotesService, which depends on the NotesRepository port. Two classes implement the port: InMemoryNotesRepository for tests and PrismaNotesRepository, which talks to Postgres on Neon. packages/types supplies the Note and CreateNoteInput types to the controller and the port.</desc>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap');
+    .sans{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B2B66"/></marker>
+  </defs>
+  <rect width="1000" height="440" fill="#FBF7F0"/>
+  <g class="sans" text-anchor="middle" font-weight="700" fill="#1B2B66">
+    <rect x="20" y="164" width="170" height="72" rx="8" fill="#2E5AA7"/>
+    <text x="105" y="206" font-size="18" fill="#FBF7F0">NotesController</text>
+    <rect x="230" y="164" width="170" height="72" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
+    <text x="315" y="195" font-size="18" fill="#1B2B66">NotesService</text>
+    <text x="315" y="217" font-size="15" font-weight="400" fill="#1B2B66">domain rules</text>
+    <rect x="440" y="164" width="200" height="72" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
+    <text x="540" y="195" font-size="18" fill="#1B2B66">NotesRepository</text>
+    <text x="540" y="217" font-size="15" font-weight="400" fill="#1B2B66">port, abstract class</text>
+    <rect x="730" y="60" width="250" height="72" rx="8" fill="#2E5AA7"/>
+    <text x="855" y="91" font-size="18" fill="#FBF7F0">InMemoryNotesRepository</text>
+    <text x="855" y="113" font-size="15" font-weight="400" fill="#FBF7F0">used in tests</text>
+    <rect x="730" y="164" width="250" height="72" rx="8" fill="#2E5AA7"/>
+    <text x="855" y="195" font-size="18" fill="#FBF7F0">PrismaNotesRepository</text>
+    <text x="855" y="217" font-size="15" font-weight="400" fill="#FBF7F0">src/database/prisma</text>
+    <rect x="730" y="300" width="250" height="72" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
+    <text x="855" y="342" font-size="18" fill="#1B2B66">Postgres on Neon</text>
+    <rect x="40" y="320" width="220" height="72" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
+    <text x="150" y="351" font-size="18" fill="#1B2B66">packages/types</text>
+    <text x="150" y="373" font-size="15" font-weight="400" fill="#1B2B66">Note, CreateNoteInput</text>
+  </g>
+  <g stroke="#1B2B66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)">
+    <path d="M192 200 H228"/>
+    <path d="M402 200 H438"/>
+    <path d="M540 162 V96 H728" stroke-dasharray="7 6"/>
+    <path d="M642 200 H728" stroke-dasharray="7 6"/>
+    <path d="M855 238 V298"/>
+    <path d="M110 318 V238"/>
+    <path d="M262 356 H540 V238"/>
+  </g>
+  <g class="sans" font-size="15" fill="#1B2B66">
+    <text x="640" y="88" text-anchor="middle">implements</text>
+    <text x="685" y="190" text-anchor="middle">implements</text>
+  </g>
+</svg>
