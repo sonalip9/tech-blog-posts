@@ -45,16 +45,8 @@ curl localhost:3000/notes
 
 A blank title gets a `400`. The notes live in a `notes` table that a committed migration creates. The shape of the code:
 
-```mermaid
-flowchart LR
-  controller["NotesController"] --> service["NotesService<br/>domain rules"]
-  service --> port["NotesRepository<br/>(port, abstract class)"]
-  port -.-> fake["InMemoryNotesRepository<br/>tests"]
-  port -.-> prisma["PrismaNotesRepository<br/>src/database/prisma"]
-  prisma --> db[("Postgres on Neon")]
-  types["packages/types<br/>Note, CreateNoteInput"] --> controller
-  types --> port
-```
+<!-- Hashnode: upload assets/code-shape-part-3.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
+![The notes code after part 3: NotesController calls NotesService, which depends on the NotesRepository port. InMemoryNotesRepository (used in tests) and PrismaNotesRepository (in src/database/prisma, talking to Postgres on Neon) both implement the port. packages/types supplies Note and CreateNoteInput to the controller and the port.](assets/code-shape-part-3.png)
 
 ## What you need
 
