@@ -14,7 +14,7 @@ publishedAt: ""
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-- NOT RUN against Render: the Blueprint, the Doppler integration for Render and the `neonctl` commands were not run. Terraform fmt, validate and test pass in CI, and Terraform has been applied for the state bucket (part 5), but no Neon or Render resource from this part was created. Run the steps in `infra/README.md` for stg, then correct this post to match. Search for TODO(verify).
+- RUN ON 2026-12-06 (stg, real accounts): terraform apply, the neonctl pipes, the Blueprint created by the Render CLI, and a deploy that migrated and started the API. NOT RUN: the Doppler to Render integration (dashboard-only; the URLs were set on the service directly), the cold-start time, and production. Search for TODO(verify).
 - PLAN CHANGE vs SERIES.md: the plan said "provision Neon, Render and Doppler" in Terraform. Doppler is not provisioned (secrets would land in state), and Render is a Blueprint (the Render provider 1.9.1 cannot update free-plan services, and a locally built provider was rejected as a workaround). Sonali decided this on 2026-12-06.
 - The Neon provider is beta (0.19.0-beta.4). Check for a stable release before publishing; if it shipped v1, update the pin and the post.
 -->
@@ -24,7 +24,7 @@ publishedAt: ""
 - Part 5 built an `environment` module that only named things. Now it creates a Neon project per environment.
 - Database passwords never pass through Terraform. The official Neon provider hands out connection strings as ephemeral values that are not stored in state, so one `neonctl` command per URL copies them from Neon straight into Doppler.
 - Render is not in Terraform. The two API services, staging and production, are described in a `render.yaml` Blueprint on the free plan, and Render applies it. The free plan skips Render's pre-deploy command, so migrations run in the start command.
-- Two dashboard steps remain, each done once: create the services from the Blueprint, and connect Doppler to Render.
+- Everything is a command except one: connecting Doppler to Render is a dashboard step (Doppler has no CLI or API for it). The services come from `render ea blueprints create`.
 - This part changes two things in the series plan: Terraform does not manage Doppler, and Render is a Blueprint. The post explains why.
 - The code for this post is tagged [`v0.6.0`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.6.0).
 
@@ -64,7 +64,17 @@ An apply is a different matter. It creates a real Neon project, so this post doe
 | Neon provider | `neondatabase/neon` 0.19.0-beta.4, pinned exactly |
 | Neon | Free plan: 100 projects, 100 CU-hours per project per month, 1 GB storage per project ([plans](https://neon.com/docs/introduction/plans)) |
 | Render | A free web service for each environment that deploys, with limits. See "The cost of the free plan" below. |
-| Credentials | `NEON_API_KEY` in Doppler with the Cloudflare ones from part 5, and a Render API key for the Doppler integration |
+| Credentials | In Doppler with the Cloudflare ones from part 5: `NEON_API_KEY`, and for a Neon organization account `TF_VAR_NEON_ORG_ID`. A Render API key for the Doppler integration. |
+| CLIs | `neonctl`, `doppler`, and the [Render CLI](https://render.com/docs/cli) |
+
+### The steps that need a dashboard
+
+Everything else in this part is a command. Four steps are not, and I mark each one **Dashboard step** where it comes up:
+
+1. Create a Neon API key (Neon console, Account settings, API keys; for an organization, Organization settings).
+2. Create a Render API key (Render, Account settings, API Keys), for Doppler.
+3. Connect Doppler to Render (Doppler, Integrations, Render). Doppler has no CLI or API for this.
+4. Once, let Render read your GitHub repository (Render, Account settings, Git providers), if the Blueprint command asks.
 
 ### Options for the API host
 
@@ -118,7 +128,13 @@ Check the two hosts without printing a password. The first must contain `-pooler
 for k in DATABASE_URL DIRECT_URL; do doppler secrets get $k --project template --config stg --plain | sed -E 's#.*@([^/]+)/.*#\1#'; done
 ```
 
-`neonctl` runs through `doppler run` because `NEON_API_KEY` lives in the infrastructure Doppler project from part 5. TODO(verify): run these two commands against a real project, and confirm the attribute `primary_compute.host_pooler` and whether your account needs `org_id`.
+`neonctl` runs through `doppler run` because `NEON_API_KEY` lives in the infrastructure Doppler project from part 5.
+
+**Dashboard step:** create that key in the Neon console first, and store it with `doppler secrets set NEON_API_KEY --project template-infra --config dev`.
+
+**An organization account needs one more value.** My first apply failed with `org_id is required`. The environment folders take it from a variable named in capitals, because Doppler only accepts uppercase secret names and Terraform reads `TF_VAR_<name>` exactly. List your organizations with `doppler run -- neonctl orgs list`, then store the ID with `doppler secrets set TF_VAR_NEON_ORG_ID --project template-infra --config dev`. On a personal account, leave it unset.
+
+I ran the apply and both `neonctl` lines against a real Neon project, and they worked, including `host_pooler`.
 
 ## Step 2: Render, with a Blueprint instead of Terraform
 
@@ -144,17 +160,33 @@ services:
 
 Three details are worth reading twice.
 
-The build runs Turborepo with a filter, so it builds the API, the shared types and generates the Prisma client first, the same way `pnpm check` does. The start command runs the compiled file from the repository root. We checked the compiled API locally with `node dist/main.js` and a real Postgres in part 3. TODO(verify): the Render build itself was not run.
+The build runs Turborepo with a filter, so it builds the API, the shared types and generates the Prisma client first, the same way `pnpm check` does. The start command runs the compiled file from the repository root. On Render the build succeeded on the free plan, and the API started with the database URLs set.
 
-The start command is how migrations reach the database: it runs `db:deploy`, then starts the API. A failed migration exits before the API starts, so the new version never goes live and Render keeps serving the old one. We would normally use Render's pre-deploy command for this, but Render skips it on the free plan ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). Migrate-on-start is the same idea with one cost: every restart re-runs `db:deploy`. It is idempotent and takes a Postgres advisory lock, so that is safe, but a restart waits for it. If you pay for the instance, move the command to `preDeployCommand`.
+The start command is how migrations reach the database: it runs `db:deploy`, then starts the API. A failed migration exits before the API starts, so the new version never goes live and Render keeps serving the old one. We would normally use Render's pre-deploy command for this, but Render skips it on the free plan ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). Migrate-on-start is the same idea with one cost: every restart re-runs `db:deploy`. It is idempotent and takes a Postgres advisory lock, so that is safe, but a restart waits for it. In my run Corepack downloaded pnpm on every start (about five to ten seconds), which adds to the wait. The `prisma` CLI was present at runtime, so the migration ran. If you pay for the instance, move the command to `preDeployCommand`.
 
 And `autoDeployTrigger: "off"`: Render never deploys by itself. Part 7 deploys staging from GitHub Actions after the checks pass, and production only when you ask. That way a commit that fails CI cannot reach staging.
 
 ### Create the services, then connect Doppler
 
-The Blueprint is applied once, in the Render dashboard: New, Blueprint, pick the repository and approve the plan. Render creates both services. Their first deploy fails, because the secrets are not there yet. That is expected.
+The Blueprint is applied once, with the Render CLI's early-access Blueprint commands. Log in, validate the file, create the Blueprint and approve its plan:
 
-The secrets arrive through Doppler's Render integration. In the Doppler dashboard open Integrations, Render, authorise it with a Render API key, and pick the service for each config (`stg`, `prd`). Doppler then writes `DATABASE_URL` and the other secrets into the service and keeps them in sync. The Blueprint lists only `NODE_VERSION`, and Render keeps variables a Blueprint does not list ([Render: Blueprint spec](https://render.com/docs/blueprint-spec)), so a later Blueprint sync does not remove what Doppler wrote. TODO(verify): do both steps once and note the exact labels, and check that a Blueprint sync leaves Doppler's variables alone.
+```bash
+render login
+render blueprints validate render.yaml
+render ea blueprints create --repo https://github.com/<you>/<repo> --branch main --output json
+render ea blueprints plan <blueprint-id>
+render ea blueprints approve <blueprint-id> --output json
+```
+
+`create` prints the Blueprint ID. Render creates both services on the free plan. It appends a random suffix to each name (mine was `template-stg-api-yk87`), because it does not adopt existing resources by default. Their first deploy fails, because the secrets are not there yet. That is expected: in my run it failed with `Connection url is empty` from `prisma migrate deploy`.
+
+**Dashboard step:** the secrets arrive through Doppler's Render integration, and Doppler has no CLI or API for creating it. In Render, create an API key. In Doppler, open the project, then Integrations, Render, paste the key and click Connect. For each config (`stg`, `prd`) pick the matching service and click Set Up Integration. Doppler then writes `DATABASE_URL` and the other secrets into the service and keeps them in sync. The Blueprint lists only `NODE_VERSION`, and Render keeps variables a Blueprint does not list ([Render: Blueprint spec](https://render.com/docs/blueprint-spec)), so a later Blueprint sync should not remove what Doppler wrote. TODO(verify): I did not run the Doppler integration. To test the rest, I set the two database URLs and `CORS_ORIGIN` on the stg service directly, redeployed, and the logs showed the migration applied, the API started and the deploy go live. Run the integration once, note the exact labels, and check that a Blueprint sync leaves Doppler's variables alone.
+
+After the integration, deploy from the CLI instead of the dashboard:
+
+```bash
+render deploys create <service-id> --wait
+```
 
 ### The plan change: no Doppler in Terraform
 
@@ -164,7 +196,7 @@ The series plan said Terraform would provision Doppler too. It does not, and the
 
 The free plan costs nothing, but it has two limits, and you should know them before you rely on it.
 
-- **Cold starts.** Free web services spin down after 15 minutes without traffic and take about a minute to start ([Render: free instances](https://render.com/docs/free)). That is fine for `stg`. For a production service people depend on, it is not.
+- **Cold starts.** Free web services spin down after 15 minutes without traffic and take about a minute to start ([Render: free instances](https://render.com/docs/free)). TODO(verify): I did not measure it. That is fine for `stg`. For a production service people depend on, it is not.
 - **No pre-deploy command.** Render skips it on the free plan, which is why the start command runs the migrations (see above).
 
 To move an environment to a paid plan, change `plan: free` for that service in `render.yaml` and move the migration to `preDeployCommand`. Check the price in the Render dashboard first.
@@ -185,7 +217,7 @@ module "environment" {
 }
 ```
 
-The three folders still differ by one line, so we keep them separate, as in part 5. A test in the module checks that production is deletion protected and that the Neon project carries the environment name. It plans against a mock provider (`mock_provider "neon" {}`), so it needs no credentials, only `terraform init` to download the provider. Run it with `terraform test` in the module folder. TODO(verify): the test passes in CI; run it locally too.
+The three folders still differ by one line, so we keep them separate, as in part 5. A test in the module checks that production is deletion protected and that the Neon project carries the environment name. It plans against a mock provider (`mock_provider "neon" {}`), so it needs no credentials, only `terraform init` to download the provider. Run it with `terraform test` in the module folder. The test passes in CI.
 
 Adding the Neon provider also changes the dependency lock files. `terraform init` writes a `.terraform.lock.hcl` next to the module and each environment folder, and they are meant to be committed, not git-ignored.
 
@@ -210,11 +242,11 @@ The notes are in [`docs/swapping/hosting.md`](https://github.com/sonalip9/fullst
 
 ## What I would do differently
 
-First, the Blueprint and the Doppler integration have not been run. The module's tests plan against a mock, which checks my module and not the provider, and the Blueprint is checked by Render only when you apply it. The first real setup of staging is where I expect corrections, and this post will change when it happens.
+First, one link has not been run: the Doppler to Render integration. I ran the rest on a real staging environment, and the setup needed corrections: an organization ID for Neon, a Neon API key I had left out of the setup list, and the R2 keys for the state backend. Expect the same kind of surprise on your accounts.
 
 Second, I would not ship a beta provider in a template if a stable one existed. Neon said v1 was one to two weeks away when I read the announcement, so I pinned the beta and made the pin loud. Check it before you copy it.
 
-Third, the dashboard steps (create the services, connect Doppler) are the weak part of "everything as code". They exist because secrets and state do not mix, and because I would not rely on a locally built provider. I prefer a one-time dashboard step to a password in a bucket or a workaround on every machine. If the Render provider fixes free-plan updates, the services can move into Terraform.
+Third, the dashboard steps (the API keys, the Doppler integration) are the weak part of "everything as code". They exist because secrets and state do not mix, and because I would not rely on a locally built provider. I prefer a one-time dashboard step to a password in a bucket or a workaround on every machine. Every other step is a command. If the Render provider fixes free-plan updates, the services can move into Terraform.
 
 ## Try it
 
