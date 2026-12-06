@@ -112,6 +112,12 @@ doppler run -- neonctl connection-string --project-id "$ID" --pooled | tr -d '\n
 doppler run -- neonctl connection-string --project-id "$ID" | tr -d '\n' | doppler secrets set DIRECT_URL --project template --config stg
 ```
 
+Check the two hosts without printing a password. The first must contain `-pooler` and the second must not:
+
+```bash
+for k in DATABASE_URL DIRECT_URL; do doppler secrets get $k --project template --config stg --plain | sed -E 's#.*@([^/]+)/.*#\1#'; done
+```
+
 `neonctl` runs through `doppler run` because `NEON_API_KEY` lives in the infrastructure Doppler project from part 5. TODO(verify): run these two commands against a real project, and confirm the attribute `primary_compute.host_pooler` and whether your account needs `org_id`.
 
 ## Step 2: Render, with a Blueprint instead of Terraform
