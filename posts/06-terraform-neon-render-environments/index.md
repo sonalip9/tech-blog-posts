@@ -219,7 +219,7 @@ terraform init -backend=false
 terraform test
 ```
 
-If you started your own project from the template, compare your repo against the tag with `git diff v0.5.0 v0.6.0`.
+If you started your own project from the template, compare your repo against the tag with `git diff v0.5.1 v0.6.0`.
 
 ## What is next
 
