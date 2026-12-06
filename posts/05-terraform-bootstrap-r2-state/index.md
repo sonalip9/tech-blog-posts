@@ -68,7 +68,7 @@ infra/
 | Cloudflare account | R2 free tier: 10 GB-month of storage, 1 million Class A and 10 million Class B requests a month, free egress ([R2 pricing](https://developers.cloudflare.com/r2/pricing/), read on 3 December 2026) |
 | Everything else | as in part 4, including Doppler |
 
-R2 is on the free tier for a state bucket (state is kilobytes). Cloudflare may still ask for a payment method when you enable R2. TODO(verify): check this on a fresh account.
+R2 is on the free tier for a state bucket (state is kilobytes). Cloudflare may still ask for a payment method when you enable R2. **Dashboard step:** enabling R2 happens in the Cloudflare dashboard, under R2 Object Storage. TODO(verify): check this on a fresh account.
 
 ## Choosing the tool
 
@@ -197,7 +197,7 @@ resource "cloudflare_r2_bucket" "state" {
 
 ### Credentials
 
-Nothing secret goes in a file. The provider reads `CLOUDFLARE_API_TOKEN`. To create buckets the token needs the Account → _Workers R2 Storage_ → _Edit_ permission. Create it under My Profile → API Tokens → Create Custom Token ([R2 API tokens](https://developers.cloudflare.com/r2/api/tokens/#permissions)). A separate R2 token with object read and write gives the S3 access key pair that the backend uses. For R2, the Access Key ID is the token's `id` and the Secret Access Key is the SHA-256 hash of the token's `value`, and the dashboard shows the pair once at creation.
+Nothing secret goes in a file. The provider reads `CLOUDFLARE_API_TOKEN`. To create buckets the token needs the Account → _Workers R2 Storage_ → _Edit_ permission. **Dashboard step:** create it under My Profile → API Tokens → Create Custom Token ([R2 API tokens](https://developers.cloudflare.com/r2/api/tokens/#permissions)). A separate R2 token with object read and write gives the S3 access key pair that the backend uses. For R2, the Access Key ID is the token's `id` and the Secret Access Key is the SHA-256 hash of the token's `value`, and the dashboard shows the pair once at creation.
 
 All four values live in a second Doppler project, `template-infra`, so the application's configs never hold infrastructure credentials. Create the project and add the four values from the repository root. With a single name and no value, the CLI asks for the value, so a token never lands in your shell history:
 
@@ -211,7 +211,7 @@ doppler secrets set AWS_SECRET_ACCESS_KEY --project template-infra --config dev
 
 Each command prompts for the value: paste it, press Enter twice, type a `.` on its own line and press Enter. On macOS you can pipe the copied value instead, for example `pbpaste | doppler secrets set CLOUDFLARE_API_TOKEN --project template-infra --config dev`. Check the result with `doppler run -- sh -c 'printenv CLOUDFLARE_API_TOKEN | wc -c'` from `infra/`, which must print more than 1.
 
-The two Cloudflare tokens themselves can only be created in the dashboard, because creating a token needs a token. Terraform reads a variable from `TF_VAR_<name>` with the same capitalisation, and Doppler only allows uppercase secret names, so the Terraform variable is called `CLOUDFLARE_ACCOUNT_ID`. The account ID is not a secret: in the Cloudflare dashboard open Workers & Pages and copy **Account ID** under Account Details ([Cloudflare: find your account ID](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/)). `doppler.yaml` from part 4 gets a second entry with `path: infra`. Once the file has two entries, every entry needs a `path`, so the first one gets `path: ./`, so create this project before you run `pnpm secrets:setup` again, or that command fails on the new entry:
+**Dashboard step:** the two Cloudflare tokens themselves can only be created in the dashboard, because creating a token needs a token. Create the second one, the R2 token, after the bootstrap in step 1: in the dashboard open R2 Object Storage, then API, Manage API Tokens, Create Account API token, choose Object Read & Write and apply it to the state bucket only. It shows the Access Key ID and the Secret Access Key once, so store them in Doppler straight away. The bootstrap does not need the two `AWS_` values, so set them after it. Terraform reads a variable from `TF_VAR_<name>` with the same capitalisation, and Doppler only allows uppercase secret names, so the Terraform variable is called `CLOUDFLARE_ACCOUNT_ID`. The account ID is not a secret: in the Cloudflare dashboard open Workers & Pages and copy **Account ID** under Account Details ([Cloudflare: find your account ID](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/)). `doppler.yaml` from part 4 gets a second entry with `path: infra`. Once the file has two entries, every entry needs a `path`, so the first one gets `path: ./`, so create this project before you run `pnpm secrets:setup` again, or that command fails on the new entry:
 
 ```yaml
 setup:
