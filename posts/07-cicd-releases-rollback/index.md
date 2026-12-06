@@ -74,18 +74,15 @@ The workflows run against your own Render services, so they are not part of this
 
 ## Step 1: Take deploys away from Render
 
-In part 6, staging deployed on every push. That has a flaw: Render does not wait for your tests. A commit that fails CI would still reach staging. So the module now turns Render's auto-deploy off everywhere, and GitHub Actions starts every deploy:
+Render can deploy a service on every push. That has a flaw: Render does not wait for your tests, so a commit that fails CI would still reach staging. The Blueprint from part 6 therefore turns Render's auto-deploy off for both services, and GitHub Actions starts every deploy:
 
-```hcl
-native_runtime = {
-  runtime = "node"
-  # Render never deploys on its own. GitHub Actions starts every deploy, after the checks pass.
-  auto_deploy   = false
-  # ...
-}
+```yaml
+# render.yaml
+# Render never deploys on its own. GitHub Actions starts every deploy, after the checks pass.
+autoDeployTrigger: "off"
 ```
 
-The module test that used to say "staging deploys on every push" now says the opposite, which is the point of having it. The service ID that the workflows need comes out of Terraform as `api_service_id`.
+The workflows need each service's ID. It starts with `srv-` and is in the service's URL in the Render dashboard.
 
 When auto-deploy is off, you start a deploy through the API, and Render's docs say you can ask for a specific commit ([create deploy](https://api-docs.render.com/reference/create-deploy)): `POST /v1/services/{serviceId}/deploys` with a `commitId`. Without it Render deploys the latest commit on the connected branch. For production we always pass the commit.
 
@@ -133,13 +130,13 @@ Run the 16 tests with `pnpm test:scripts`. The key never appears in an error mes
 
 You already saw the line in part 6. The Render service runs the migrations as part of its start command:
 
-```hcl
-start_command = "pnpm --filter @template/api db:deploy && node apps/api/dist/main.js"
+```yaml
+startCommand: pnpm --filter @template/api db:deploy && node apps/api/dist/main.js
 ```
 
 `db:deploy` is `prisma migrate deploy` from part 3: it only applies committed migrations, and it takes a Postgres advisory lock, so running it twice is safe. If it fails, the command exits before the API starts, the new version never goes live, and Render keeps serving the old one. So the order of a release is build, migrate, switch, and if the migration fails, nobody sees the new version.
 
-Render's pre-deploy command would do the same job before the start, but it is documented as available for paid services only, and part 6 uses the free plan ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). The cost of migrate-on-start is that every restart re-runs `db:deploy` and waits for it. If you move to a paid instance, move the command to `pre_deploy_command`.
+Render's pre-deploy command would do the same job before the start, but it is documented as available for paid services only, and part 6 uses the free plan ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). The cost of migrate-on-start is that every restart re-runs `db:deploy` and waits for it. If you move to a paid instance, move the command to `preDeployCommand`.
 
 ## Step 4: Staging after the checks
 
@@ -250,7 +247,7 @@ This is the "expand and contract" pattern, and it is the one rule that makes the
 
 The part that is not code, per environment:
 
-1. `terraform apply` in `infra/envs/stg` and `infra/envs/prd`, then `terraform output api_service_id`.
+1. Create the services from the Blueprint (part 6), then copy each service ID from its dashboard URL.
 2. In GitHub, create the environments `staging` and `production`.
 3. In each, add the secret `RENDER_API_KEY` and the variable `RENDER_SERVICE_ID`.
 4. On `production`, add yourself as a required reviewer if your plan allows it.
@@ -259,7 +256,7 @@ The part that is not code, per environment:
 
 | Layer | Used here | Alternatives | Effort to change |
 | --- | --- | --- | --- |
-| Deploy target | Render, through one script | Fly.io, Railway, Cloud Run | Half a day: rewrite the script's client and the Terraform resource. The workflows keep the same commands. |
+| Deploy target | Render, through one script | Fly.io, Railway, Cloud Run | Half a day: rewrite the script's client and the service definition in `render.yaml`. The workflows keep the same commands. |
 | CI system | GitHub Actions | GitLab CI, CircleCI | A day. The gate, the two manual workflows and the Postgres service need porting. |
 | Release trigger | Manual workflow with a tag | Deploy on every release, Render `checksPass` | Minutes, with less control over production. |
 
