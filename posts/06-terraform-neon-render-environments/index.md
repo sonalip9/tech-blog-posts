@@ -24,7 +24,7 @@ publishedAt: ""
 - Part 5 built an `environment` module that only named things. Now it creates a Neon project per environment.
 - Database passwords never pass through Terraform. The official Neon provider hands out connection strings as ephemeral values that are not stored in state, so one `neonctl` command per URL copies them from Neon straight into Doppler.
 - Render is not in Terraform. The two API services, staging and production, are described in a `render.yaml` Blueprint on the free plan, and Render applies it. The free plan skips Render's pre-deploy command, so migrations run in the start command.
-- Everything is a command except one: connecting Doppler to Render is a dashboard step (Doppler has no CLI or API for it). The services come from `render ea blueprints create`.
+- Everything is a command except a few dashboard steps, each marked in the post: creating API keys, and connecting Doppler to Render, which has no CLI or API. The services come from `render ea blueprints create`.
 - This part changes two things in the series plan: Terraform does not manage Doppler, and Render is a Blueprint. The post explains why.
 - The code for this post is tagged [`v0.6.0`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.6.0).
 
