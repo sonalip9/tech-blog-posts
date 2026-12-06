@@ -60,7 +60,7 @@ The workflows run against your own Render services, so they are not part of this
 | Tool | Version or plan |
 | --- | --- |
 | GitHub | A repository with Actions. Required reviewers on an environment are documented for public repositories on the Free plan ([docs](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)). |
-| Render | The two services from part 6. The API key is created in the dashboard account settings. |
+| Render | The two services from part 6. The API key is created in the dashboard account settings (a dashboard step). |
 | Node | 24.15.0 or newer, for the deploy script (it uses the built-in `fetch`) |
 
 ### Options for deploying
@@ -245,12 +245,33 @@ This is the "expand and contract" pattern, and it is the one rule that makes the
 
 ## One-time setup
 
-The part that is not code, per environment:
+The part that is not code, per environment. Everything is a command except creating the Render API key:
 
-1. Create the services from the Blueprint (part 6), then copy each service ID from its dashboard URL.
-2. In GitHub, create the environments `staging` and `production`.
-3. In each, add the secret `RENDER_API_KEY` and the variable `RENDER_SERVICE_ID`.
-4. On `production`, add yourself as a required reviewer if your plan allows it.
+1. **Dashboard step:** create a Render API key (Render, Account settings, API Keys). It is the `RENDER_API_KEY` secret below.
+2. Create the GitHub environments, and add the secret and the variable to each (`gh` prompts for the secret's value, so it stays out of your shell history):
+
+```bash
+REPO=<you>/<repo>
+for env in staging production; do
+  gh api -X PUT "repos/$REPO/environments/$env" --silent
+  gh secret set RENDER_API_KEY --env "$env" --repo "$REPO"
+done
+gh variable set RENDER_SERVICE_ID --env staging --repo "$REPO" --body <staging service id>
+gh variable set RENDER_SERVICE_ID --env production --repo "$REPO" --body <production service id>
+```
+
+The service IDs start with `srv-`. `render services --output json` lists them (part 6).
+
+3. On `production`, require yourself as a reviewer if your plan allows it:
+
+```bash
+UID_=$(gh api user --jq .id)
+gh api -X PUT "repos/$REPO/environments/production" --input - <<JSON
+{"reviewers":[{"type":"User","id":$UID_}]}
+JSON
+```
+
+TODO(verify): I did not run these `gh` commands against a real repository.
 
 ## Swap it
 
