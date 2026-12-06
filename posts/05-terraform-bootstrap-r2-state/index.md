@@ -5,7 +5,7 @@ seoTitle: "Terraform remote state on Cloudflare R2, with a tested environment mo
 slug: "terraform-bootstrap-remote-state-cloudflare-r2"
 series: "fullstack-monorepo"
 seriesPart: 5
-templateTag: "v0.5.0"
+templateTag: "v0.5.1"
 tags: ["terraform", "cloudflare", "r2", "infrastructure-as-code", "devops", "monorepo"]
 cover: "assets/cover.png"
 status: draft
@@ -25,7 +25,7 @@ publishedAt: ""
 - Parts 3 and 4 gave the API a database and secrets, both set up by hand. From here the setup becomes code: Terraform, in an `infra/` folder in the same monorepo.
 - This part builds three things: a one-time bootstrap layer that creates a Cloudflare R2 bucket for Terraform state, one folder per environment (`dev`, `stg`, `prd`) with its own state file, and a small `environment` module that has real tests and needs no credentials.
 - The series plan left one question open: which infrastructure-as-code tool. This post picks Terraform and says why, with OpenTofu and Pulumi in the options table.
-- The code for this post is tagged [`v0.5.0`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.5.0).
+- The code for this post is tagged [`v0.5.1`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.5.1).
 
 ## How this series works
 
@@ -38,7 +38,7 @@ Infrastructure is now code. Terraform describes three environments, `dev`, `stg`
 Here is the finished state. Clone the tag and run the module's tests with [Terraform](https://developer.hashicorp.com/terraform/install) installed:
 
 ```bash
-git clone --branch v0.5.0 https://github.com/sonalip9/fullstack-monorepo-template.git
+git clone --branch v0.5.1 https://github.com/sonalip9/fullstack-monorepo-template.git
 cd fullstack-monorepo-template/infra/modules/environment
 terraform init -backend=false
 terraform test
@@ -94,7 +94,7 @@ The series brief left this open, so here is the decision. Terraform, for three r
 
 ## Step 1: A module you can test offline
 
-We start with the part that needs no cloud: the `environment` module. It validates its inputs and builds names. This is [`variables.tf`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.0/infra/modules/environment/variables.tf):
+We start with the part that needs no cloud: the `environment` module. It validates its inputs and builds names. This is [`variables.tf`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.1/infra/modules/environment/variables.tf):
 
 ```hcl
 variable "environment" {
@@ -108,7 +108,7 @@ variable "environment" {
 }
 ```
 
-And [`main.tf`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.0/infra/modules/environment/main.tf), which builds a name prefix, labels and a production flag:
+And [`main.tf`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.1/infra/modules/environment/main.tf), which builds a name prefix, labels and a production flag:
 
 ```hcl
 locals {
@@ -290,7 +290,7 @@ doppler run -- terraform plan
 
 ### Why directories and not workspaces
 
-Terraform workspaces give you several states from one folder. We use one folder per environment instead. Production will get resources the others do not, and in a folder that is just a file. With workspaces it becomes a condition on `terraform.workspace`. A wrong `cd` is also easier to notice than a wrong `terraform workspace select`. The price is three small, similar `main.tf` files. With only a backend key and an environment name differing, I accept that until they actually diverge. The decision is in [ADR-0008](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.0/docs/adr/0008-terraform-with-state-in-cloudflare-r2.md).
+Terraform workspaces give you several states from one folder. We use one folder per environment instead. Production will get resources the others do not, and in a folder that is just a file. With workspaces it becomes a condition on `terraform.workspace`. A wrong `cd` is also easier to notice than a wrong `terraform workspace select`. The price is three small, similar `main.tf` files. With only a backend key and an environment name differing, I accept that until they actually diverge. The decision is in [ADR-0008](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.1/docs/adr/0008-terraform-with-state-in-cloudflare-r2.md).
 
 ## Step 4: CI without credentials
 
@@ -329,26 +329,26 @@ Nothing in this job runs `plan` or `apply`. Those need credentials and change re
 | State store | Cloudflare R2 | AWS S3, GCS, HCP Terraform | Edit the backend block in three files, then `terraform init -migrate-state`. Under an hour. |
 | Environments | One folder each | Workspaces | An afternoon, and you need conditionals for anything that differs. |
 
-The notes are in [`docs/swapping/infrastructure-as-code.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.0/docs/swapping/infrastructure-as-code.md).
+The notes are in [`docs/swapping/infrastructure-as-code.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.1/docs/swapping/infrastructure-as-code.md).
 
 ## What I would do differently
 
 First, none of the HCL in this post has been run where I wrote it. I wrote it from the documentation, and the template's CI is the first real check. That is the biggest gap in this part, and the draft notes list it. Expect to correct small things when `terraform fmt` and `validate` have had their say.
 
-Second, the state lock is untested. For one person the risk is small, but a state lock that does not lock is worse than none, because you believe in it. I would test it before relying on it. Related, and easy to confuse with it: the dependency lock file `.terraform.lock.hcl` is not committed in this version, because `terraform init` needs the provider registry and was not run where I wrote the code. Run `terraform init` in each folder and commit the files it creates.
+Second, the state lock is untested. For one person the risk is small, but a state lock that does not lock is worse than none, because you believe in it. I would test it before relying on it. Related, and easy to confuse with it: the dependency lock file `.terraform.lock.hcl` was missing from v0.5.0, because `terraform init` needs the provider registry and I had not run it. v0.5.1 adds it for `infra/bootstrap` (and empty ones for the environments, which gain entries when they get providers).
 
 Third, the bootstrap state file is a loose end: a file on one machine that matters. A cleaner version moves it into the bucket after creation, with `terraform init -migrate-state`. I left it out to keep the first step small, and I would add it once the rest works.
 
 ## Try it
 
 ```bash
-git clone --branch v0.5.0 https://github.com/sonalip9/fullstack-monorepo-template.git
+git clone --branch v0.5.1 https://github.com/sonalip9/fullstack-monorepo-template.git
 cd fullstack-monorepo-template/infra/modules/environment
 terraform init -backend=false
 terraform test
 ```
 
-If you started your own project from the template, compare your repo against the tag with `git diff v0.4.0 v0.5.0`.
+If you started your own project from the template, compare your repo against the tag with `git diff v0.4.0 v0.5.1`.
 
 ## What is next
 
@@ -363,9 +363,9 @@ The environment module so far only names things. In part 6 it gets real resource
 - GitHub Actions: [`hashicorp/setup-terraform`](https://github.com/hashicorp/setup-terraform)
 - OpenTofu: [opentofu.org](https://opentofu.org/)
 
-**Template files at `v0.5.0`**
+**Template files at `v0.5.1`**
 
-- Module: [`infra/modules/environment`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.5.0/infra/modules/environment)
-- Bootstrap: [`infra/bootstrap`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.5.0/infra/bootstrap)
-- Environments: [`infra/envs`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.5.0/infra/envs)
-- Guide and decisions: [`infra/README.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.0/infra/README.md), [ADR-0008](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.0/docs/adr/0008-terraform-with-state-in-cloudflare-r2.md), [`docs/swapping/infrastructure-as-code.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.0/docs/swapping/infrastructure-as-code.md)
+- Module: [`infra/modules/environment`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.5.1/infra/modules/environment)
+- Bootstrap: [`infra/bootstrap`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.5.1/infra/bootstrap)
+- Environments: [`infra/envs`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.5.1/infra/envs)
+- Guide and decisions: [`infra/README.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.1/infra/README.md), [ADR-0008](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.1/docs/adr/0008-terraform-with-state-in-cloudflare-r2.md), [`docs/swapping/infrastructure-as-code.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.5.1/docs/swapping/infrastructure-as-code.md)
