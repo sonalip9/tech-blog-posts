@@ -176,6 +176,8 @@ terraform {
 provider "cloudflare" {}
 ```
 
+The exact `version` pins what you asked for. The dependency lock file, `.terraform.lock.hcl`, records what `terraform init` actually installed, including checksums for the provider package. HashiCorp says to [include it in version control](https://developer.hashicorp.com/terraform/language/files/dependency-lock), so the template commits one per folder and does not git-ignore it (the `.terraform` line in `.gitignore` only matches the plugin cache directory). Expect that file to change whenever you add a provider, change a version or run `terraform init -upgrade`, and review the diff like any other dependency change.
+
 The bucket itself is one resource, protected against an accidental `terraform destroy`:
 
 ```hcl
@@ -333,7 +335,7 @@ The notes are in [`docs/swapping/infrastructure-as-code.md`](https://github.com/
 
 First, none of the HCL in this post has been run where I wrote it. I wrote it from the documentation, and the template's CI is the first real check. That is the biggest gap in this part, and the draft notes list it. Expect to correct small things when `terraform fmt` and `validate` have had their say.
 
-Second, the lock file question is open. For one person the risk is small, but a state lock that does not lock is worse than none, because you believe in it. I would test it before relying on it.
+Second, the state lock is untested. For one person the risk is small, but a state lock that does not lock is worse than none, because you believe in it. I would test it before relying on it. Related, and easy to confuse with it: the dependency lock file `.terraform.lock.hcl` is not committed in this version, because `terraform init` needs the provider registry and was not run where I wrote the code. Run `terraform init` in each folder and commit the files it creates.
 
 Third, the bootstrap state file is a loose end: a file on one machine that matters. A cleaner version moves it into the bucket after creation, with `terraform init -migrate-state`. I left it out to keep the first step small, and I would add it once the rest works.
 
