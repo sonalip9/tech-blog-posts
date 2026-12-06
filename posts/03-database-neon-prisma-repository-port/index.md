@@ -400,7 +400,7 @@ Because CI runs `db:deploy`, a migration that does not apply cleanly to an empty
 
 ## Neon: one project, one branch per environment
 
-The quickest route is the Neon CLI, because a command stays valid longer than a screenshot of a console. Install it and sign in once:
+The quickest route is the Neon CLI, because a command stays valid longer than a screenshot of a console. **Dashboard step:** first create a free Neon account in the browser at neon.com. Then install the CLI and sign in once. `neonctl auth` opens the browser:
 
 ```bash
 npm install -g neonctl
