@@ -81,8 +81,8 @@ Everything else in this part is a command. Four steps are not, and I mark each o
 | Option | Pick it when | Notes |
 | --- | --- | --- |
 | Render (used here) | You want a Node service built from GitHub, a free tier and a config file in the repo. | Free services sleep after 15 minutes without traffic. |
-| Fly.io | You are fine writing a Dockerfile. | Check current pricing and allowances. TODO(verify) |
-| Railway | You like its deploy flow. | No permanent free tier when this was written. TODO(verify) |
+| Fly.io | You are fine writing a Dockerfile. | Its [pricing page](https://fly.io/pricing?view=full) lists a Free plan with $5 of usage a month once you add a card, while its [docs](https://docs.fly.io/about/pricing/) say new organizations get only a short trial. Check the signup page before relying on either. |
+| Railway | You like its deploy flow. | A Free plan gives $5 of usage a month with no card, and services sleep when idle ([Railway: plans](https://docs.railway.com/pricing/plans)). Always-on services need the $5 Hobby plan. |
 | Google Cloud Run | You already have a Google Cloud project. | Scales to zero. Needs a container image. |
 
 ## Step 1: Neon, without passwords in state
@@ -196,7 +196,7 @@ The series plan said Terraform would provision Doppler too. It does not, and the
 
 The free plan costs nothing, but it has two limits, and you should know them before you rely on it.
 
-- **Cold starts.** Free web services spin down after 15 minutes without traffic and take about a minute to start ([Render: free instances](https://render.com/docs/free)). TODO(verify): I did not measure it. That is fine for `stg`. For a production service people depend on, it is not.
+- **Cold starts.** Free web services spin down after 15 minutes without traffic and take about a minute to start ([Render: free instances](https://render.com/docs/free)). I did not measure it myself. That is fine for `stg`. For a production service people depend on, it is not.
 - **No pre-deploy command.** Render skips it on the free plan, which is why the start command runs the migrations (see above).
 
 To move an environment to a paid plan, change `plan: free` for that service in `render.yaml` and move the migration to `preDeployCommand`. Check the price in the Render dashboard first.
