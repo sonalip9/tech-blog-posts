@@ -206,7 +206,7 @@ scoop bucket add doppler https://github.com/DopplerHQ/scoop-doppler.git && scoop
 doppler --version
 ```
 
-Then sign in once. It opens a browser:
+**Dashboard step:** first create a free Doppler account in the browser at doppler.com. Then sign in once. `doppler login` opens a browser:
 
 ```bash
 doppler login
