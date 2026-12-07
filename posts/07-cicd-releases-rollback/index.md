@@ -1,7 +1,7 @@
 ---
 title: "CI/CD for a side project: staging after green checks, production by hand, and a way back"
-subtitle: "Deploy staging from GitHub Actions only after the checks pass, release production with a button and a gate, run migrations before every deploy, and roll back without panic."
-seoTitle: "GitHub Actions to Render: staging deploys, manual production release, rollback"
+subtitle: "Let Render deploy staging only after the GitHub checks pass, release production by hand with the Render CLI, run migrations before every deploy goes live, and roll back without panic."
+seoTitle: "GitHub Actions and Render: deploy after checks pass, manual production release, rollback"
 slug: "github-actions-render-staging-production-rollback"
 series: "fullstack-monorepo"
 seriesPart: 7
@@ -14,30 +14,30 @@ publishedAt: ""
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-- NOT RUN ON GITHUB OR RENDER: the workflows were not run, actionlint was not available, and no Render account was used. The deploy script's logic and request shapes ARE covered by 16 passing tests against a fake fetch (run with `pnpm test:scripts`). The Render create-deploy and rollback response bodies are not documented, so the script assumes `id` and `status`. Run staging once and a production release plus a rollback once, then fix this post to match. Search for TODO(verify).
-- GitHub: required reviewers on environments are documented as public-repo-only on Free/Pro/Team. The template repo is public; check your own setup.
-- Today (2026-12-03) workflow_run was NOT used; staging deploys from a job in ci.yml.
+- NOT RUN ON RENDER YET: the staging deploy through checksPass (it starts with the first push to main after v0.7.0 is merged), a production release, and a rollback. The production Render service and the `production` GitHub environment do not exist yet. Search for TODO(verify).
+- CHECKED on 2026-12-07: the template's CI passes on the PR, `pnpm check` passes locally, the production gate's `gh api` + `jq` line returns `success` for a real green commit, and the `gh` setup commands match gh 2.89's help and GitHub's REST docs. The Render CLI v2.41.1 zip matches the SHA-256 in its release's SHA256SUMS file.
+- PLAN CHANGE vs the first draft: a hand-written Render API client (scripts/render-deploy.mjs, 16 tests) was replaced by Render's own checksPass trigger and the Render CLI, under the "use the tool's own features, not hand-written code" rule.
 -->
 
 ## In short
 
-- Parts 5 and 6 created the infrastructure. This part ships code to it. GitHub Actions deploys staging after a push to `main`, but only once the checks pass. Production is a manual workflow that takes a tag and refuses to deploy a commit that did not pass CI.
+- Parts 5 and 6 created the infrastructure. This part ships code to it. Render deploys staging after a push to `main`, but only once every GitHub check passes. Production is a manual GitHub Actions workflow that takes a tag and refuses to deploy a commit that did not pass CI.
 - Database migrations run when the service starts, ahead of the API, so a broken migration stops the release before it goes live.
-- All the calls to Render's API live in one small script with its own tests, and the workflows only call it.
-- A rollback is a button too, and the post is honest about what it does not undo: your database.
+- No deploy code to maintain: staging uses Render's own "after CI checks pass" trigger, and production uses the Render CLI.
+- A rollback is a release of the previous tag, and the post is honest about what it does not undo: your database.
 - The code for this post is tagged [`v0.7.0`](https://github.com/sonalip9/fullstack-monorepo-template/tree/v0.7.0).
 
 ## How this series works
 
-This is part 7 of a series on building a fullstack TypeScript monorepo in your own repo, layer by layer. A public template repo holds the finished result of each part, and each part ends at a git tag. Parts 1 to 4 built the app, the API, two frontends, a database and secrets handling. Parts 5 and 6 made Terraform create a Neon project and a Render service per environment. This is the last part of the core series.
+This is part 7 of a series on building a fullstack TypeScript monorepo in your own repo, layer by layer. A public template repo holds the finished result of each part, and each part ends at a git tag. Parts 1 to 4 built the app, the API, two frontends, a database and secrets handling. Part 5 made Terraform create the state bucket, and part 6 a Neon project per environment and a Render Blueprint. This is the last part of the core series.
 
 ## What you will have at the end
 
-Code now reaches staging by itself and production only on purpose. A push to `main` deploys staging after the checks pass. Production is a manual, gated workflow that deploys a tagged commit, and a second manual workflow rolls it back.
+Code now reaches staging by itself and production only on purpose. A push to `main` deploys staging after the checks pass. Production is a manual, gated workflow that deploys a tagged commit.
 
 | Environment | Trigger | Gate |
 | --- | --- | --- |
-| Staging | Push to `main` | `check` and `terraform` jobs pass |
+| Staging | Push to `main` | Render waits until every GitHub check passes |
 | Production | **Release to production**, run by hand | Green `check` for that commit, optional reviewer |
 
 Here is the finished state, as far as you can check it without a Render account. Clone the tag and run the checks:
@@ -46,87 +46,56 @@ Here is the finished state, as far as you can check it without a Render account.
 git clone --branch v0.7.0 https://github.com/sonalip9/fullstack-monorepo-template.git
 cd fullstack-monorepo-template
 pnpm install
-pnpm test:scripts   # the deploy script's tests, against a fake Render API
 pnpm check
 ```
 
-The workflows run against your own Render services, so they are not part of this check. "One-time setup" below lists what to configure. This is how code reaches each environment:
+The deploys run against your own Render services, so they are not part of this check. "One-time setup" below lists what to configure. This is how code reaches each environment:
 
 <!-- Hashnode: upload assets/release-flow-part-7.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->
-![How code reaches staging and production: a push to main runs ci.yml (check and terraform), and when it is green the deploy-staging job deploys the Render API. A tag such as v0.7.1 plus the manual, gated Release to production workflow deploys that commit to production if CI was green for it. Both deploys run prisma migrate deploy as the pre-deploy step before the new version is live. A manual Roll back production workflow handles the case where something is wrong.](assets/release-flow-part-7.png)
+![How code reaches staging and production: a push to main runs ci.yml (check and terraform), and when every check is green Render deploys staging by itself (checksPass). A tag such as v0.7.1 plus the manual, gated Release to production workflow runs render deploys create for that commit if CI was green for it. Both deploys run prisma migrate deploy in the start command before the new version is live. If something is wrong, you release the previous tag again or use Render's Rollback button.](assets/release-flow-part-7.png)
 
 ## What you need
 
 | Tool | Version or plan |
 | --- | --- |
 | GitHub | A repository with Actions. Required reviewers on an environment are documented for public repositories on the Free plan ([docs](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)). |
-| Render | The two services from part 6. The API key is created in the dashboard account settings (a dashboard step). |
-| Node | 24.15.0 or newer, for the deploy script (it uses the built-in `fetch`) |
+| Render | The two services from part 6, on the free plan. |
+| CLIs | `gh` for the setup. The workflow installs the [Render CLI](https://render.com/docs/cli) itself, pinned to 2.41.1. |
+
+### The steps that need a dashboard
+
+Everything else in this part is a command or a file. Two steps are not, and I mark each one **Dashboard step** where it comes up:
+
+1. Create a Render API key (Render, Account settings, API Keys), for the production workflow.
+2. Optional: roll back with Render's **Rollback** button, which is faster than a new release.
 
 ### Options for deploying
 
 | Option | Pick it when | Notes |
 | --- | --- | --- |
-| GitHub Actions calling the Render API (used here) | You want staging gated on CI and production gated on you. | One script, tested. You own the polling. |
-| Render auto-deploy | You want zero setup. | Deploys without waiting for CI. Render's API lists a `checksPass` trigger ([update service](https://api-docs.render.com/reference/update-service)), which I did not try. |
+| Render's "after CI checks pass" for staging, the Render CLI for production (used here) | You want staging gated on CI and production gated on you. | No deploy code in the repo. |
+| A CI job calling the Render API through your own script | You need logic the CLI does not have. | You own an API client and its tests. My first draft did this. |
+| Render auto-deploy on every commit | You want zero setup. | Deploys without waiting for CI. |
 | Render deploy hooks | You want one secret URL. | Deploys the branch head only. |
 | Deploy on every GitHub release | You want traceability. | Creating a release then deploys to production without a second look. |
 
-## Step 1: Take deploys away from Render
+## Step 1: Let Render wait for the checks
 
-Render can deploy a service on every push. That has a flaw: Render does not wait for your tests, so a commit that fails CI would still reach staging. The Blueprint from part 6 therefore turns Render's auto-deploy off for both services, and GitHub Actions starts every deploy:
+Render's default deploys a service on every push. That has a flaw: it does not wait for your tests, so a commit that fails CI would still reach staging. Render has a setting for exactly this, "After CI Checks Pass", and the Blueprint from part 6 sets it for staging ([Blueprint spec](https://render.com/docs/blueprint-spec)):
 
 ```yaml
-# render.yaml
-# Render never deploys on its own. GitHub Actions starts every deploy, after the checks pass.
-autoDeployTrigger: "off"
+# render.yaml, staging service
+# Render deploys each push to main only after every GitHub check passes (see docs/releasing.md).
+autoDeployTrigger: checksPass
 ```
 
-The workflows need each service's ID. It starts with `srv-` and is in the service's URL in the Render dashboard.
+Render's docs spell out what "pass" means ([Render: deploys](https://render.com/docs/deploys)): every check on the commit must end as `success`, `neutral` or `skipped`. If one fails, or Render sees no checks at all, it does not deploy. Our checks are the `check` and `terraform` jobs in `ci.yml`, so there is no deploy job in CI and no Render key in GitHub for staging.
 
-When auto-deploy is off, you start a deploy through the API, and Render's docs say you can ask for a specific commit ([create deploy](https://api-docs.render.com/reference/create-deploy)): `POST /v1/services/{serviceId}/deploys` with a `commitId`. Without it Render deploys the latest commit on the connected branch. For production we always pass the commit.
+One interaction is worth knowing. `ci.yml` cancels an older run on the same branch when a newer push arrives. The cancelled run's checks are not green, so Render skips that commit and deploys the newer one, which is what you want.
 
-## Step 2: One small script for every Render call
+Production keeps `autoDeployTrigger: "off"`. Render's docs recommend turning auto-deploy off when you deploy specific commits, and production only deploys the commit you name.
 
-Workflows are hard to test, and a workflow full of `curl` commands is worse. So the Render calls live in [`scripts/render-deploy.mjs`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/scripts/render-deploy.mjs), and the workflows only run it:
-
-```bash
-node scripts/render-deploy.mjs deploy <commit-sha>
-node scripts/render-deploy.mjs rollback [deploy-id]
-```
-
-We wrote the tests first, with Node's built-in test runner and a fake `fetch`. The tests describe the contract from Render's documentation: which URL, which method, which header, which body. This one checks a deploy request:
-
-```js
-it('starts a deploy of one commit with the bearer token', async () => {
-  const { fetch, calls } = fakeFetch([{ status: 201, body: { id: 'dep-1', status: 'created' } }]);
-  const client = createRenderClient({ apiKey: 'k', serviceId: 'srv-1', fetch });
-
-  const deploy = await client.startDeploy('abc123');
-
-  assert.equal(deploy.id, 'dep-1');
-  assert.equal(calls[0].url, 'https://api.render.com/v1/services/srv-1/deploys');
-  assert.equal(calls[0].init.headers.Authorization, 'Bearer k');
-  assert.deepEqual(JSON.parse(calls[0].init.body), { commitId: 'abc123' });
-});
-```
-
-The script also decides what a deploy status means. Render's API lists eleven statuses ([list deploys](https://api-docs.render.com/reference/list-deploys)), and the script sorts them into three outcomes and refuses to guess about one it does not know:
-
-```js
-export function deployOutcome(status) {
-  if (status === 'live') return 'success';
-  if (PENDING.has(status)) return 'pending';
-  if (FAILED.has(status)) return 'failure';
-  throw new Error(`Unknown Render deploy status: ${status}`);
-}
-```
-
-`deactivated` counts as a failure while we wait, because it means a newer deploy replaced ours before it went live. `pre_deploy_failed` is what a paid instance reports when a pre-deploy migration breaks. On the free plan the migration runs in the start command, so I expect `update_failed` instead (TODO(verify): break a migration on purpose and read the status). Either way the deploy fails and the old version keeps serving.
-
-Run the 16 tests with `pnpm test:scripts`. The key never appears in an error message, and a test checks that too. TODO(verify): Render's reference does not show the response bodies of "create deploy" and "rollback", so the script assumes an `id` and a `status` field, like the deploy objects it does document. Check against a real call.
-
-## Step 3: Migrations on every start
+## Step 2: Migrations on every start
 
 You already saw the line in part 6. The Render service runs the migrations as part of its start command:
 
@@ -134,49 +103,13 @@ You already saw the line in part 6. The Render service runs the migrations as pa
 startCommand: pnpm --filter @template/api db:deploy && node apps/api/dist/main.js
 ```
 
-`db:deploy` is `prisma migrate deploy` from part 3: it only applies committed migrations, and it takes a Postgres advisory lock, so running it twice is safe. If it fails, the command exits before the API starts, the new version never goes live, and Render keeps serving the old one. So the order of a release is build, migrate, switch, and if the migration fails, nobody sees the new version.
+`db:deploy` is `prisma migrate deploy` from part 3: it only applies committed migrations, and it takes a Postgres advisory lock, so running it twice is safe. If it fails, the command exits before the API starts, the new version never goes live, and Render keeps serving the old one. So the order of a release is build, migrate, switch, and if the migration fails, nobody sees the new version. TODO(verify): break a migration on purpose on staging and note the deploy status Render shows.
 
-Render's pre-deploy command would do the same job before the start, but it is documented as available for paid services only, and part 6 uses the free plan ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). The cost of migrate-on-start is that every restart re-runs `db:deploy` and waits for it. If you move to a paid instance, move the command to `preDeployCommand`.
+Render's pre-deploy command would do the same job before the start, but Render skips it on the free plan, which part 6 uses ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). The cost of migrate-on-start is that every restart re-runs `db:deploy` and waits for it. If you move to a paid instance, move the command to `preDeployCommand`.
 
-## Step 4: Staging after the checks
+## Step 3: Production by hand, with the Render CLI
 
-Staging is a job in the same workflow as the checks, so it can wait for them:
-
-```yaml
-deploy-staging:
-  needs: [check, terraform]
-  if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-  runs-on: ubuntu-latest
-  environment: staging
-  concurrency:
-    group: deploy-staging
-    cancel-in-progress: false
-  steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version-file: .node-version
-    - name: Deploy and wait until live
-      env:
-        RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-        RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
-      run: |
-        if [ -z "$RENDER_SERVICE_ID" ]; then
-          echo "::notice::No RENDER_SERVICE_ID in the staging environment, so there is nothing to deploy."
-          exit 0
-        fi
-        node scripts/render-deploy.mjs deploy "$GITHUB_SHA"
-```
-
-`needs` is what makes it wait. The job never runs on a pull request, and never if a check failed. The `environment: staging` line gives the job access to that environment's secret (`RENDER_API_KEY`) and variable (`RENDER_SERVICE_ID`). Without the service ID the job prints a notice and stops, so someone who forks the template without Render keeps a green pipeline. Production has no such escape: a missing ID there should fail loudly.
-
-I used a job in the same workflow instead of a separate `workflow_run` workflow, because it needs nothing else to know the result of the checks.
-
-A note on `concurrency`: GitHub's docs say that by default only one run can be pending in a group, and a newer pending run replaces an older one ([concurrency](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency)). `cancel-in-progress: false` stops a deploy that is already running from being cancelled. For staging, the newest commit winning is what we want.
-
-## Step 5: Production by hand, with a gate
-
-Production is a separate workflow with a manual trigger. The input is a tag or a commit:
+Production is a GitHub Actions workflow with a manual trigger. The input is a tag or a commit:
 
 ```yaml
 on:
@@ -204,90 +137,91 @@ The first step after checkout turns the ref into a commit SHA. The second is the
     fi
 ```
 
-We tested the `jq` expression on sample data: it picks the latest run named `check`, so a re-run that passed wins over an earlier failure, and an empty list gives `null`, which is not `success` and so stops the release. The gate fails closed. If you rename the CI job, it refuses to deploy until you update the name.
+It picks the latest run named `check`, so a re-run that passed wins over an earlier failure. A commit with no such run gives `null`, which is not `success`, so the release stops. I ran the line against the template's own green commit and it printed `success`. The gate fails closed: if you rename the CI job, it refuses to deploy until you update the name.
 
-The job runs in the `production` environment. In that environment you can require a reviewer, so a release needs a second click. GitHub documents required reviewers as available for public repositories on the Free, Pro and Team plans, and environments for private repositories need a paid plan. If yours is private on the Free plan, the workflow still runs but nobody has to approve it. The permissions are minimal: `contents: read` to check out and `checks: read` to read the check runs. Once you name any permission, every other one is set to none ([GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token)).
+Then the workflow installs the Render CLI and deploys. Render's [CLI docs](https://render.com/docs/cli) describe the flags: `--commit` deploys one commit, `--wait` blocks until the deploy finishes and exits non-zero if it fails, and `--confirm` and `--output json` keep it non-interactive. The CLI reads the `RENDER_API_KEY` environment variable. The install pins a version and checks the download against the SHA-256 in that release's checksum file:
 
-The last step runs the script with the SHA, which starts the deploy and waits until it is live. TODO(verify): run this once against a real production service, and note what the Render dashboard shows.
+```yaml
+env:
+  RENDER_CLI_VERSION: 2.41.1
+  RENDER_CLI_SHA256: 09b2cc310498335dac4456ed1ea4db74e04e19f128cf8dc6899d07a731685b66
+# ...
+- name: Install the Render CLI
+  run: |
+    zip="cli_${RENDER_CLI_VERSION}_linux_amd64.zip"
+    curl -fsSL -o "$RUNNER_TEMP/$zip" "https://github.com/render-oss/cli/releases/download/v${RENDER_CLI_VERSION}/$zip"
+    echo "$RENDER_CLI_SHA256  $RUNNER_TEMP/$zip" | sha256sum --check
+    unzip -q "$RUNNER_TEMP/$zip" -d "$RUNNER_TEMP/render-cli"
+    sudo install "$RUNNER_TEMP/render-cli/cli_v${RENDER_CLI_VERSION}" /usr/local/bin/render
+    render --version
+- name: Deploy and wait until live
+  env:
+    CI: true
+    RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+    RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+  run: render deploys create "$RENDER_SERVICE_ID" --commit "${{ steps.commit.outputs.sha }}" --wait --confirm --output json
+```
+
+To upgrade the CLI, change the version and the checksum together.
+
+The job runs in the `production` environment. In that environment you can require a reviewer, so a release needs a second click. GitHub documents required reviewers as available for public repositories on the Free, Pro and Team plans, and environments for private repositories need a paid plan. If yours is private on the Free plan, the workflow still runs but nobody has to approve it. The permissions are minimal: `contents: read` to check out and `checks: read` to read the check runs. Once you name any permission, every other one is set to none ([GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token)). A `concurrency` group with `cancel-in-progress: false` keeps a second release from cancelling one that is running ([concurrency](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency)).
+
+TODO(verify): run this once against a real production service, and note what the Render dashboard shows.
 
 ### Why tags and not "latest main"
 
-You tag on your own machine (`git tag v0.7.1 && git push origin v0.7.1`), and the workflow takes the tag as input. That keeps the release decision with you, and the SHA in the logs tells you exactly what is running. The template does not create tags or GitHub releases from CI. Creating a tag should not, by itself, put code in production.
+You tag on your own machine (`git tag v0.7.1 && git push origin v0.7.1`), and start the release with the tag, from the Actions tab or with `gh workflow run release-production.yml -f ref=v0.7.1`. That keeps the release decision with you, and the SHA in the logs tells you exactly what is running. The template does not create tags or GitHub releases from CI. Creating a tag should not, by itself, put code in production.
 
-## Step 6: Rolling back
+## Step 4: Rolling back
 
-A second manual workflow calls Render's rollback endpoint. Render's docs say it takes the ID of the deploy to roll back to ([rollback](https://api-docs.render.com/reference/rollback-deploy)). With no input, the script picks the deploy that was live before the current one. That choice is a tested function:
+The Render CLI has no rollback command, so there is no rollback workflow. There are two ways back, and neither needs new code:
 
-```js
-export function pickRollbackTarget(deploys) {
-  const items = deploys.map((entry) => entry.deploy);
-  const liveIndex = items.findIndex((deploy) => deploy.status === 'live');
-  if (liveIndex === -1) throw new Error('No live deploy found, so there is nothing to roll back from.');
-  const previous = items.slice(liveIndex + 1).find((deploy) => deploy.status === 'deactivated');
-  if (!previous) throw new Error('No earlier deploy to roll back to in the most recent deploys.');
-  return previous.id;
-}
-```
-
-It skips failed deploys and only returns one that was live before, which Render marks as `deactivated`. It never guesses: when there is nothing to go back to, it stops.
-
-Three limits, all from Render's documentation ([rollbacks](https://render.com/docs/rollbacks)): a rollback only works while the old build artifact still exists, and Render keeps a fixed number of them per plan; disks cannot be rolled back; and a rollback through the API does not turn auto-deploy off. The last one does not matter here, because auto-deploy is already off.
+- **Release the previous tag.** Run **Release to production** with the older tag. Render builds that commit again, so it takes as long as a release, and the run in Actions records who went back and to what. The start command runs `prisma migrate deploy` again, and Prisma's docs say it does not warn when the database has migrations that the older code does not ([Prisma: development and production](https://www.prisma.io/docs/orm/prisma-migrate/workflows/development-and-production)), so the old version starts.
+- **Dashboard step:** on the production service's Deploys page, click **Rollback** on an earlier deploy. It is faster, because Render reuses the old build artifact ([rollbacks](https://render.com/docs/rollbacks)). Render keeps a fixed number of artifacts per plan, so an old deploy may not be available, and disks are not rolled back.
 
 ### What a rollback does not undo
 
-Render's rollback pages do not mention the database. I read that as: the code goes back and the schema stays where it is. That is an inference, so treat it as one. It has a practical rule that I now apply to every migration: **make it work with the previous release.**
+Render's rollback page does not mention databases, and releasing an old tag does not touch the schema either. The code goes back and the schema stays where it is. That has a practical rule that I now apply to every migration: **make it work with the previous release.**
 
 - To remove a column, first release code that stops using it, then drop it in the next release.
 - To rename one, add the new column, copy the data, switch the code, and drop the old one in a later release.
 - If a migration itself was wrong, fix it forward with a new migration and a new release.
 
-This is the "expand and contract" pattern, and it is the one rule that makes the rollback button safe. The runbook in [`docs/releasing.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/releasing.md) says it too.
+This is the "expand and contract" pattern, and it is the one rule that makes going back safe. The runbook in [`docs/releasing.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/releasing.md) says it too.
 
 ## One-time setup
 
-The part that is not code, per environment. Everything is a command except creating the Render API key:
+Staging needs nothing: the Blueprint already sets `checksPass`. For production:
 
 1. **Dashboard step:** create a Render API key (Render, Account settings, API Keys). It is the `RENDER_API_KEY` secret below.
-2. Create the GitHub environments, and add the secret and the variable to each (`gh` prompts for the secret's value, so it stays out of your shell history):
+2. Find the production service ID. It starts with `srv-`: `render services --output json` lists the services (part 6).
+3. Create the `production` GitHub environment with yourself as a required reviewer, then add the secret and the variable. `gh` prompts for the secret's value, so it stays out of your shell history:
 
 ```bash
 REPO=<you>/<repo>
-for env in staging production; do
-  gh api -X PUT "repos/$REPO/environments/$env" --silent
-  gh secret set RENDER_API_KEY --env "$env" --repo "$REPO"
-done
-gh variable set RENDER_SERVICE_ID --env staging --repo "$REPO" --body <staging service id>
+gh api -X PUT "repos/$REPO/environments/production" \
+  -F 'reviewers[][type]=User' -F "reviewers[][id]=$(gh api user --jq .id)" --silent
+gh secret set RENDER_API_KEY --env production --repo "$REPO"
 gh variable set RENDER_SERVICE_ID --env production --repo "$REPO" --body <production service id>
 ```
 
-The service IDs start with `srv-`. `render services --output json` lists them (part 6).
-
-3. On `production`, require yourself as a reviewer if your plan allows it:
-
-```bash
-UID_=$(gh api user --jq .id)
-gh api -X PUT "repos/$REPO/environments/production" --input - <<JSON
-{"reviewers":[{"type":"User","id":$UID_}]}
-JSON
-```
-
-TODO(verify): I did not run these `gh` commands against a real repository.
+On a private repository on the Free plan, leave out the two `-F` flags: required reviewers are not available there. TODO(verify): run these three commands against a real repository.
 
 ## Swap it
 
 | Layer | Used here | Alternatives | Effort to change |
 | --- | --- | --- | --- |
-| Deploy target | Render, through one script | Fly.io, Railway, Cloud Run | Half a day: rewrite the script's client and the service definition in `render.yaml`. The workflows keep the same commands. |
-| CI system | GitHub Actions | GitLab CI, CircleCI | A day. The gate, the two manual workflows and the Postgres service need porting. |
-| Release trigger | Manual workflow with a tag | Deploy on every release, Render `checksPass` | Minutes, with less control over production. |
+| Deploy target | Render: `checksPass` and the Render CLI | Fly.io, Railway, Cloud Run | A few hours: the service definition and the install and deploy steps of the release workflow. A host that cannot wait for GitHub checks needs a deploy job in `ci.yml`. |
+| CI system | GitHub Actions | GitLab CI, CircleCI | A day. The checks, the gate, the release workflow and the Postgres service need porting. |
+| Release trigger | Manual workflow with a tag | Deploy on every release | Minutes, with less control over production. |
 
-The notes are in [`docs/swapping/ci-cd.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/swapping/ci-cd.md). The decisions are in [ADR-0010](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/adr/0010-github-actions-deploys-and-manual-production-releases.md).
+The notes are in [`docs/swapping/ci-cd.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/swapping/ci-cd.md). The decisions are in [ADR-0010](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/adr/0010-render-deploys-staging-after-checks-and-production-by-hand.md).
 
 ## What I would do differently
 
-First, none of these workflows has run on GitHub, and I could not lint them. I tested the part I could: the script, with a fake `fetch` and 16 tests, and the `jq` gate on sample data. The first real staging deploy is where I expect to fix something.
+First, I would have read the host's docs before writing code. My first draft had a Render API client of about 120 lines with 16 tests, a deploy job in CI and a rollback workflow. It worked against a fake API, but it guessed at response fields Render does not document, and it rebuilt what Render already ships: a trigger that waits for the checks, and a CLI that deploys a commit and waits. Deleting it removed the riskiest code in this part.
 
-Second, I would add a smoke test after each deploy: call `/health` on the new version and fail the workflow if it does not answer. Render's health check path already guards the switch, so I left it out, but a check that runs from the pipeline tells you the deploy works from the outside.
+Second, I would add a smoke test after each production release: call `/health` on the new version and fail the workflow if it does not answer. Render's health check path already guards the switch, so I left it out, but a check that runs from the pipeline tells you the deploy works from the outside.
 
 Third, a rollback with a database behind it is only as safe as your migrations. If I had a team, I would add a CI check that fails on a migration that drops or renames a column in the same release as the code change. Today it is a rule in a document, and a rule in a document is the weakest kind.
 
@@ -297,7 +231,7 @@ Third, a rollback with a database behind it is only as safe as your migrations. 
 git clone --branch v0.7.0 https://github.com/sonalip9/fullstack-monorepo-template.git
 cd fullstack-monorepo-template
 pnpm install
-pnpm test:scripts
+pnpm check
 ```
 
 If you started your own project from the template, compare your repo against the tag with `git diff v0.6.0 v0.7.0`.
@@ -310,13 +244,11 @@ The core series ends here: a monorepo with an API, two frontends, a database, se
 
 **Official documentation**
 
-- Render: [API authentication](https://api-docs.render.com/reference/authentication), [create a deploy](https://api-docs.render.com/reference/create-deploy), [list deploys](https://api-docs.render.com/reference/list-deploys), [rollback](https://api-docs.render.com/reference/rollback-deploy), [rollbacks](https://render.com/docs/rollbacks), [deploys and the pre-deploy command](https://render.com/docs/deploys#pre-deploy-command)
-- GitHub: [environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax), [concurrency](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency), [`GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token)
-- Node.js: [test runner](https://nodejs.org/api/test.html)
-- Prisma: [`migrate deploy`](https://www.prisma.io/docs/orm/migrations/applying-a-migration)
+- Render: [Blueprint spec (`autoDeployTrigger`)](https://render.com/docs/blueprint-spec), [deploys, auto-deploy and the pre-deploy command](https://render.com/docs/deploys), [CLI](https://render.com/docs/cli), [rollbacks](https://render.com/docs/rollbacks)
+- GitHub: [environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), [REST API for environments](https://docs.github.com/en/rest/deployments/environments), [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax), [concurrency](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency), [`GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token)
+- Prisma: [`migrate deploy` in development and production](https://www.prisma.io/docs/orm/prisma-migrate/workflows/development-and-production)
 
 **Template files at `v0.7.0`**
 
-- Script and tests: [`scripts/render-deploy.mjs`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/scripts/render-deploy.mjs), [`scripts/render-deploy.test.mjs`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/scripts/render-deploy.test.mjs)
-- Workflows: [`ci.yml`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/.github/workflows/ci.yml), [`release-production.yml`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/.github/workflows/release-production.yml), [`rollback-production.yml`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/.github/workflows/rollback-production.yml)
-- Runbook and decisions: [`docs/releasing.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/releasing.md), [ADR-0010](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/adr/0010-github-actions-deploys-and-manual-production-releases.md), [`docs/swapping/ci-cd.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/swapping/ci-cd.md)
+- Blueprint and workflows: [`render.yaml`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/render.yaml), [`ci.yml`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/.github/workflows/ci.yml), [`release-production.yml`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/.github/workflows/release-production.yml)
+- Runbook and decisions: [`docs/releasing.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/releasing.md), [ADR-0010](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/adr/0010-render-deploys-staging-after-checks-and-production-by-hand.md), [`docs/swapping/ci-cd.md`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.7.0/docs/swapping/ci-cd.md)
