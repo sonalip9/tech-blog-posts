@@ -27,7 +27,7 @@ SERIES.md           # series plan and status of every post
 
 1. Copy `templates/post.md` to `posts/NN-short-slug/index.md`.
 2. Set `status: draft` in the frontmatter and write.
-3. Check the post against the template's checklist (section at the bottom of the template).
+3. Follow the rules in `AGENTS.md` (run every command, CLI over dashboard, tool features over hand-written code) and the checklist at the bottom of the template.
 4. Verify every command and snippet against the matching tag of the template repo.
 5. Publish on Hashnode, then set `status: published` and fill in `hashnodeUrl`.
 6. Update the row in `SERIES.md`.
