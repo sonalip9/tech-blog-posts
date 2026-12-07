@@ -39,8 +39,8 @@ One `terraform apply` per environment creates its database project. One Blueprin
 | Environment | Neon project | Render service | Deploys |
 | --- | --- | --- | --- |
 | `dev` | `template-dev` | none, run the API locally | |
-| `stg` | `template-stg` | `template-stg-api`, free plan | from CI (part 7) |
-| `prd` | `template-prd` | `template-prd-api`, free plan | from CI, on request (part 7) |
+| `stg` | `template-stg` | `template-stg-api`, free plan | by Render, after the CI checks pass (part 7) |
+| `prd` | `template-prd` | `template-prd-api`, free plan | from GitHub Actions, on request (part 7) |
 
 Here is the finished state, as far as you can check it without cloud accounts. Clone the tag and run the module's tests, which use a mocked provider:
 
@@ -164,7 +164,7 @@ The build runs Turborepo with a filter, so it builds the API, the shared types a
 
 The start command is how migrations reach the database: it runs `db:deploy`, then starts the API. A failed migration exits before the API starts, so the new version never goes live and Render keeps serving the old one. We would normally use Render's pre-deploy command for this, but Render skips it on the free plan ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). Migrate-on-start is the same idea with one cost: every restart re-runs `db:deploy`. It is idempotent and takes a Postgres advisory lock, so that is safe, but a restart waits for it. In my run Corepack downloaded pnpm on every start (about five to ten seconds), which adds to the wait. The `prisma` CLI was present at runtime, so the migration ran. If you pay for the instance, move the command to `preDeployCommand`.
 
-And `autoDeployTrigger: "off"`: Render never deploys by itself. Part 7 deploys staging from GitHub Actions after the checks pass, and production only when you ask. That way a commit that fails CI cannot reach staging.
+And `autoDeployTrigger: "off"`: for now, Render never deploys by itself, so nothing deploys before CI exists. Part 7 switches staging to Render's own `checksPass` trigger, which deploys a push to `main` only after the GitHub checks pass, so a commit that fails CI cannot reach staging. Production stays off and deploys only when you ask.
 
 ### Create the services, then connect Doppler
 
@@ -261,7 +261,7 @@ If you started your own project from the template, compare your repo against the
 
 ## What is next
 
-The infrastructure exists, but code only reaches it when you deploy by hand. In part 7 we add GitHub Actions: a pipeline that tests every change, a staging deploy after the checks pass, and a manual production release with a rollback, with migrations running on start.
+The infrastructure exists, but code only reaches it when you deploy by hand. In part 7 we add GitHub Actions: a pipeline that tests every change, Render deploying staging only after those checks pass, a manual production release with the Render CLI, and a way back, with migrations running on start.
 
 ## References
 
