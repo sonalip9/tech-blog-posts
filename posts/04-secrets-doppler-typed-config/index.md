@@ -322,7 +322,7 @@ If you started your own project from the template, compare your repo against the
 
 ## What is next
 
-So far everything runs on your machine. In parts 5 and 6 the infrastructure becomes code. Part 5 starts Terraform: a bootstrap layer, remote state in Cloudflare R2 and a reusable environment module. Part 6 uses it to create the Neon and Render resources for each environment, and part 7 deploys to them.
+So far everything runs on your machine. In parts 5 and 6 the infrastructure becomes code. Part 5 starts Terraform: a bootstrap layer, remote state in Cloudflare R2 and a reusable environment module. Part 6 uses it to create a Neon project for each environment and describes the Render services in a Blueprint file, and part 7 deploys to them.
 
 ## References
 
