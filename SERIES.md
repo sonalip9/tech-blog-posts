@@ -17,7 +17,7 @@ folder, and a short "how to swap" note in the template's `docs/swapping/`.
 | 04 | Secrets: Doppler layout, running locally with `doppler run` | v0.4.0 | draft |
 | 05 | Terraform I: bootstrap layer, remote state in Cloudflare R2, reusable environment module | v0.5.1 | draft |
 | 06 | Terraform II and Render: a Neon project per environment in Terraform, the free Render services in a `render.yaml` Blueprint; secrets stay in Doppler, not in state | v0.6.0 | draft |
-| 07 | CI/CD and releases: GitHub Actions, pre-deploy migrations, manual prod release with rollback | v0.7.0 | draft |
+| 07 | CI/CD and releases: Render deploys after checks pass, migrations on start, manual prod release with the Render CLI and rollback | v0.7.0 | draft |
 | 08 | Optional: mobile builds and OTA, file storage on R2, auth | v0.8.0 | idea |
 
 Status values: `idea`, `planned`, `draft-ready`, `draft`, `review`, `published`.
