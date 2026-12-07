@@ -29,7 +29,7 @@ publishedAt: ""
 
 ## How this series works
 
-This is part 5 of a series on building a fullstack TypeScript monorepo in your own repo, layer by layer. A public template repo holds the finished result of each part, and each part ends at a git tag. Parts 1 to 4 built the monorepo, the API, two frontends, a database and secrets handling. Part 6 uses what we build here to create the Neon and Render resources, and part 7 deploys to them.
+This is part 5 of a series on building a fullstack TypeScript monorepo in your own repo, layer by layer. A public template repo holds the finished result of each part, and each part ends at a git tag. Parts 1 to 4 built the monorepo, the API, two frontends, a database and secrets handling. Part 6 uses what we build here to create a Neon project per environment, with the Render services in a Blueprint file, and part 7 deploys to them.
 
 ## What you will have at the end
 
@@ -72,7 +72,7 @@ R2 is on the free tier for a state bucket (state is kilobytes). Cloudflare may s
 
 ## Choosing the tool
 
-The series brief left this open, so here is the decision. Terraform, for three reasons: later parts need providers for Neon and Render, and both exist for Terraform; most guides and tools name it first; and plain HCL is easy to skim in a repository.
+The series brief left this open, so here is the decision. Terraform, for three reasons: later parts need a Neon provider, and Neon publishes an official one for Terraform; most guides and tools name it first; and plain HCL is easy to skim in a repository.
 
 ### Options for infrastructure as code
 
@@ -211,7 +211,7 @@ doppler secrets set AWS_SECRET_ACCESS_KEY --project template-infra --config dev
 
 Each command prompts for the value: paste it, press Enter twice, type a `.` on its own line and press Enter. On macOS you can pipe the copied value instead, for example `pbpaste | doppler secrets set CLOUDFLARE_API_TOKEN --project template-infra --config dev`. Check the result with `doppler run -- sh -c 'printenv CLOUDFLARE_API_TOKEN | wc -c'` from `infra/`, which must print more than 1.
 
-**Dashboard step:** the two Cloudflare tokens themselves can only be created in the dashboard, because creating a token needs a token. Create the second one, the R2 token, after the bootstrap in step 1: in the dashboard open R2 Object Storage, then API, Manage API Tokens, Create Account API token, choose Object Read & Write and apply it to the state bucket only. It shows the Access Key ID and the Secret Access Key once, so store them in Doppler straight away. The bootstrap does not need the two `AWS_` values, so set them after it. Terraform reads a variable from `TF_VAR_<name>` with the same capitalisation, and Doppler only allows uppercase secret names, so the Terraform variable is called `CLOUDFLARE_ACCOUNT_ID`. The account ID is not a secret: in the Cloudflare dashboard open Workers & Pages and copy **Account ID** under Account Details ([Cloudflare: find your account ID](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/)). `doppler.yaml` from part 4 gets a second entry with `path: infra`. Once the file has two entries, every entry needs a `path`, so the first one gets `path: ./`, so create this project before you run `pnpm secrets:setup` again, or that command fails on the new entry:
+**Dashboard step:** the two Cloudflare tokens themselves can only be created in the dashboard, because creating a token needs a token. Create the second one, the R2 token, after the bootstrap in step 1: in the dashboard open R2 Object Storage, then API, Manage API Tokens, Create Account API token, choose Object Read & Write and apply it to the state bucket only. It shows the Access Key ID and the Secret Access Key once, so store them in Doppler straight away. The bootstrap does not need the two `AWS_` values, so set them after it. Terraform reads a variable from `TF_VAR_<name>` with the same capitalisation, and Doppler only allows uppercase secret names, so the Terraform variable is called `CLOUDFLARE_ACCOUNT_ID`. The account ID is not a secret: in the Cloudflare dashboard open Workers & Pages and copy **Account ID** under Account Details ([Cloudflare: find your account ID](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/)). `doppler.yaml` from part 4 gets a second entry with `path: infra`. Once the file has two entries, every entry needs a `path`, so the first one gets `path: ./`. Create this project before you run `pnpm secrets:setup` again, or that command fails on the new entry:
 
 ```yaml
 setup:
@@ -319,7 +319,7 @@ terraform:
 
 `terraform_wrapper: false` turns off a wrapper that the action installs by default to expose each command's output to later steps. We do not need that, and without it the plain `terraform` exit codes and output are unchanged ([setup-terraform](https://github.com/hashicorp/setup-terraform)). The job also validates each environment folder and the bootstrap layer with `init -backend=false`, which needs no backend credentials.
 
-Nothing in this job runs `plan` or `apply`. Those need credentials and change real things, so they stay on your machine for now. Part 7 adds a controlled path for applying from CI.
+Nothing in this job runs `plan` or `apply`. Those need credentials and change real things, so they stay on your machine. The rest of the series keeps it that way: part 7 deploys the app from CI, not the infrastructure.
 
 ## Swap it
 
@@ -352,7 +352,7 @@ If you started your own project from the template, compare your repo against the
 
 ## What is next
 
-The environment module so far only names things. In part 6 it gets real resources. It creates a Neon project per environment and a Render service for the API where it is worth paying for one, so one `terraform apply` per environment replaces most of the clicking from parts 3 and 4. Doppler stays outside Terraform, and part 6 explains why.
+The environment module so far only names things. In part 6 it gets a real resource: a Neon project per environment, so one `terraform apply` per environment replaces most of the clicking from part 3. The Render services go in a Blueprint file instead, and Doppler stays outside Terraform; part 6 explains both.
 
 ## References
 
