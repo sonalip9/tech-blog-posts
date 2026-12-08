@@ -58,3 +58,14 @@ Defaults are what the template uses. Check current pricing and free tiers when w
 ## After the series
 
 System design posts: separate series, to be planned once this one is published.
+
+AI post ideas (status `idea`; each builds on the template and would get its own tag if written):
+
+| Idea | What it covers |
+|---|---|
+| Evals before features | Add an LLM feature to the template and gate it in CI with an eval suite (pytest or Vitest), the way tests gate code. |
+| An LLM adapter | Model vendors behind a port/adapter seam in NestJS; compare cost and latency with real numbers. |
+| RAG on Neon pgvector | Retrieval over the series' own posts, with retrieval quality measured and tuned. |
+| An MCP server for the monorepo | Typed, tested tools that coding agents can call. |
+| Agent-assisted development, measured | What AI agents sped up in this series, what had to be fixed by hand, and the guardrails added. |
+| LLM observability on a budget | Trace prompts, tokens and costs with managed tools; chart them in Dash. |
