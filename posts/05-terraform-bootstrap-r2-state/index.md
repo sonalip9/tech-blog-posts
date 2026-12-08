@@ -357,7 +357,7 @@ The environment module so far only names things. In part 6 it gets a real resour
 
 **Official documentation**
 
-- Terraform: [S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3), [tests](https://developer.hashicorp.com/terraform/language/tests), [input variable validation](https://developer.hashicorp.com/terraform/language/values/variables#custom-validation-rules)
+- Terraform: [S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3), [tests](https://developer.hashicorp.com/terraform/language/tests), [input variable validation](https://developer.hashicorp.com/terraform/language/validate)
 - Cloudflare: [R2 pricing](https://developers.cloudflare.com/r2/pricing/), [R2 API tokens](https://developers.cloudflare.com/r2/api/tokens/), [R2 with the AWS provider in Terraform](https://developers.cloudflare.com/r2/examples/terraform-aws/), [R2 conditional operations](https://developers.cloudflare.com/r2/api/s3/conditional-operations/), [`cloudflare_r2_bucket`](https://github.com/cloudflare/terraform-provider-cloudflare/blob/main/docs/resources/r2_bucket.md)
 - GitHub Actions: [`hashicorp/setup-terraform`](https://github.com/hashicorp/setup-terraform)
 - OpenTofu: [opentofu.org](https://opentofu.org/)
