@@ -2,22 +2,16 @@
 title: "Terraform for side projects, part 1: a bootstrap layer and remote state on Cloudflare R2"
 subtitle: "Create the bucket that holds Terraform state, keep dev, staging and production apart, and test a reusable environment module without any cloud credentials."
 seoTitle: "Terraform remote state on Cloudflare R2 with a tested module"
-slug: "terraform-bootstrap-remote-state-cloudflare-r2"
+slug: "terraform-for-side-projects-part-1-a-bootstrap-layer-and-remote-state-on-cloudflare-r2"
 series: "fullstack-monorepo"
 seriesPart: 5
 templateTag: "v0.5.1"
 tags: ["terraform", "cloudflare", "r2", "infrastructure-as-code", "devops", "monorepo"]
 cover: "assets/cover.png"
-status: draft
-hashnodeUrl: ""
-publishedAt: ""
+status: published
+hashnodeUrl: "https://sonaliparekh.hashnode.dev/terraform-for-side-projects-part-1-a-bootstrap-layer-and-remote-state-on-cloudflare-r2"
+publishedAt: "2026-12-08"
 ---
-
-<!-- DRAFT NOTES (delete before publishing)
-- RUN: `terraform fmt`, `validate` and `test` pass on Terraform 1.17.3 in the template's CI. The author ran the bootstrap `terraform apply` against a real Cloudflare account on 2026-12-05 and it created the R2 bucket (after fixing the token permission and the Doppler variable name). NOT run: `terraform init` against that bucket as a backend, and `plan` in an environment folder. Search for TODO(verify).
-- Facts read on 2026-12-03: R2 pricing, R2 token docs, Terraform S3 backend docs, cloudflare provider 5.29.0 (registry JSON), Terraform 1.17.3 (releases index). Re-check before publishing.
-- Unverified: that `use_lockfile` works on R2 (R2 supports conditional writes; whether Terraform's lock uses them was not confirmed).
--->
 
 ## In short
 
@@ -67,7 +61,7 @@ infra/
 | Cloudflare account | R2 free tier: 10 GB-month of storage, 1 million Class A and 10 million Class B requests a month, free egress ([R2 pricing](https://developers.cloudflare.com/r2/pricing/), read on 3 December 2026) |
 | Everything else | as in part 4, including Doppler |
 
-R2 is on the free tier for a state bucket (state is kilobytes). Cloudflare may still ask for a payment method when you enable R2. **Dashboard step:** enabling R2 happens in the Cloudflare dashboard, under R2 Object Storage. TODO(verify): check this on a fresh account.
+R2 is on the free tier for a state bucket (state is kilobytes). Cloudflare may still ask for a payment method when you enable R2. **Dashboard step:** enabling R2 happens in the Cloudflare dashboard, under R2 Object Storage. I have not checked this on a fresh account.
 
 ## Choosing the tool
 
@@ -285,7 +279,7 @@ doppler run -- terraform plan
 
 ### Locking
 
-`use_lockfile = true` stores a `.tflock` object next to the state, so two people (or a person and a CI job) cannot apply at once. DynamoDB-based locking is deprecated, and the lock file needs `GetObject`, `PutObject` and `DeleteObject` on that key ([Terraform: S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)). R2 supports conditional writes with `If-None-Match` on `PutObject`, which a create-only lock needs ([R2: conditional operations](https://developers.cloudflare.com/r2/api/s3/conditional-operations/)). I did not confirm that Terraform's lock uses that header, or that locking holds on R2. TODO(verify): start two `terraform plan` runs against one environment and see what the second one says.
+`use_lockfile = true` stores a `.tflock` object next to the state, so two people (or a person and a CI job) cannot apply at once. DynamoDB-based locking is deprecated, and the lock file needs `GetObject`, `PutObject` and `DeleteObject` on that key ([Terraform: S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)). R2 supports conditional writes with `If-None-Match` on `PutObject`, which a create-only lock needs ([R2: conditional operations](https://developers.cloudflare.com/r2/api/s3/conditional-operations/)). I did not confirm that Terraform's lock uses that header, or that locking holds on R2. The test is simple and I have not run it yet: start two `terraform plan` runs against one environment and see what the second one says.
 
 ### Why directories and not workspaces
 
@@ -332,7 +326,7 @@ The notes are in [`docs/swapping/infrastructure-as-code.md`](https://github.com/
 
 ## What I would do differently
 
-First, none of the HCL in this post has been run where I wrote it. I wrote it from the documentation, and the template's CI is the first real check. That is the biggest gap in this part, and the draft notes list it. Expect to correct small things when `terraform fmt` and `validate` have had their say.
+First, only part of this has run against a real account. The bootstrap `terraform apply` created the R2 bucket, and CI runs `fmt`, `validate` and `test` on every change. I have not yet used the bucket as a backend or run `plan` in an environment folder, so expect small corrections there.
 
 Second, the state lock is untested. For one person the risk is small, but a state lock that does not lock is worse than none, because you believe in it. I would test it before relying on it. Related, and easy to confuse with it: the dependency lock file `.terraform.lock.hcl` was missing from v0.5.0, because `terraform init` needs the provider registry and I had not run it. v0.5.1 adds it for `infra/bootstrap` (and empty ones for the environments, which gain entries when they get providers).
 
