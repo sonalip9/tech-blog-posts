@@ -20,8 +20,18 @@ folder, and a short "how to swap" note in the template's `docs/swapping/`.
 | 07 | CI/CD and releases: Render deploys after checks pass, migrations on start, manual prod release with the Render CLI and rollback | v0.7.0 | published |
 | 08 | Optional: mobile builds and OTA, file storage on R2, auth | v0.8.0 | idea |
 
-Status values: `idea`, `planned`, `draft-ready`, `draft`, `review`, `published`.
-`draft-ready` means the template tag exists and the post outline matches it, so writing can start.
+Status values, in order:
+
+| Status | Meaning | Moves on when |
+|---|---|---|
+| `idea` | A topic we might write. | It gets a row in the plan and a template tag number. |
+| `planned` | In the plan, template work not done. | The template tag exists. |
+| `draft-ready` | The template tag exists and the outline matches it. | Writing starts. |
+| `draft` | Being written; DRAFT NOTES and `TODO(verify)` markers are allowed. | The text is complete. |
+| `review` | Complete; Sonali is reviewing it, and commands, links and facts are being checked. | Review comments are resolved. |
+| `ready` | Passes the template's checklist: DRAFT NOTES deleted, no `TODO(verify)` or draft mentions, SEO title 60 characters or fewer, images uploaded. Nothing left but pasting into Hashnode. | It is live on Hashnode. |
+| `published` | Live on Hashnode, `hashnodeUrl` and `publishedAt` filled in, and the backup matches the live text. | The live post or the backup changes. |
+| `needs-sync` | Live, but the backup and Hashnode differ (a fix not yet applied on one side). | Both match again, then back to `published`. |
 
 Next up: the core series is complete (posts 01 to 07 are published). Post 08 is an idea: decide whether to write it.
 
