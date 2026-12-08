@@ -23,6 +23,7 @@ These come from the review of posts 3 to 7. `templates/post.md` has the skeleton
 - **Keep cross-references true.** When a part changes its plan, update what earlier and later posts say about it ("Part 6 creates...", "In part 7 we add...").
 - **SEO title: 60 characters at most.** Count the `seoTitle` frontmatter value (`echo -n "<title>" | wc -m`). If Hashnode changes it on publish, copy the live value back and keep it within 60.
 - **Template tags.** `templateTag`, the "In short" link, the clone commands and `git diff <previous tag> <tag>` all name the same tag. If the template is fixed after a tag, the post points at the patch tag (`v0.5.1`). Tags are created by Sonali only.
+- **Status.** Use the values defined in `SERIES.md` and keep the frontmatter and the `SERIES.md` row the same. Only a post that passes the checklist is `ready`; set `needs-sync` whenever a backup fix still has to be made on Hashnode, or the reverse.
 - **Backups merge last.** A post's backup PR merges after its template PR is merged and tagged.
 
 ## Sync and commits
