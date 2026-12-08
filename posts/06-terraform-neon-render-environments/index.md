@@ -1,7 +1,7 @@
 ---
 title: "Terraform for side projects, part 2: a Neon project per environment and a Render Blueprint"
 subtitle: "Turn the environment module into real infrastructure, keep database passwords out of Terraform state, and describe the free Render services in a file Render applies itself."
-seoTitle: "Terraform with Neon and a Render Blueprint: free-plan environments as code"
+seoTitle: "Terraform, Neon and a Render Blueprint for free environments"
 slug: "terraform-neon-render-environment-module"
 series: "fullstack-monorepo"
 seriesPart: 6
