@@ -21,6 +21,7 @@ These come from the review of posts 3 to 7. `templates/post.md` has the skeleton
 - **Secrets stay out of shells and output.** Enter them at a prompt (`gh secret set`, `doppler secrets set`), and check connection details without printing a password.
 - **Check facts with a date.** Prices, free-tier limits and versions come from the vendor's page, linked, with the date read in `DRAFT NOTES`. Open every link before publishing; template links point at the post's tag.
 - **Keep cross-references true.** When a part changes its plan, update what earlier and later posts say about it ("Part 6 creates...", "In part 7 we add...").
+- **SEO title: 60 characters at most.** Count the `seoTitle` frontmatter value (`echo -n "<title>" | wc -m`). If Hashnode changes it on publish, copy the live value back and keep it within 60.
 - **Template tags.** `templateTag`, the "In short" link, the clone commands and `git diff <previous tag> <tag>` all name the same tag. If the template is fixed after a tag, the post points at the patch tag (`v0.5.1`). Tags are created by Sonali only.
 - **Backups merge last.** A post's backup PR merges after its template PR is merged and tagged.
 
