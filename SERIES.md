@@ -23,7 +23,7 @@ folder, and a short "how to swap" note in the template's `docs/swapping/`.
 Status values: `idea`, `planned`, `draft-ready`, `draft`, `review`, `published`.
 `draft-ready` means the template tag exists and the post outline matches it, so writing can start.
 
-Next up: the core series is complete. Posts 01 to 07 are published; post 08 stays an idea until the core series is done.
+Next up: the core series is complete (posts 01 to 07 are published). Post 08 is an idea: decide whether to write it.
 
 The template repo is built in Claude Code, and each tag is verified with `pnpm check` before its post is written.
 
