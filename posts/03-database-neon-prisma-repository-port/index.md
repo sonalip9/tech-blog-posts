@@ -1,22 +1,17 @@
 ---
 title: "A database behind a repository port: Neon and Prisma in a NestJS monorepo"
 subtitle: "Add Postgres to the API with Prisma and migrations, and keep the ORM in one folder so the rest of the code can be tested without it."
-seoTitle: "Neon Postgres and Prisma 7 behind a repository port in NestJS"
-slug: "neon-prisma-repository-port-nestjs"
+seoTitle: "Neon Postgres & Prisma 7 behind a repository port in NestJS"
+slug: "a-database-behind-a-repository-port-neon-and-prisma-in-a-nestjs-monorepo"
 series: "fullstack-monorepo"
 seriesPart: 3
 templateTag: "v0.3.0"
 tags: ["typescript", "nestjs", "prisma", "postgres", "neon", "monorepo"]
 cover: "assets/cover.png"
-status: draft
-hashnodeUrl: ""
-publishedAt: ""
+status: published
+hashnodeUrl: "https://sonaliparekh.hashnode.dev/a-database-behind-a-repository-port-neon-and-prisma-in-a-nestjs-monorepo"
+publishedAt: "2026-12-08"
 ---
-
-<!-- DRAFT NOTES (delete before publishing)
-- The code and the migration were verified against a local Postgres 16 and in CI. The Neon console steps were run on a real free project on 2026-12-05. The `neonctl` commands and `db:deploy` in "Neon: one project, one branch per environment" were all run on a real free Neon project on 2026-12-05.
-- Neon plan limits were read on 2026-12-03 from neon.com/faqs/free-plan-limits-and-quotas. Re-check before publishing.
--->
 
 ## In short
 
