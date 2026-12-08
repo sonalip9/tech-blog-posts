@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d">
+  <title id="t">What the stg setup creates</title>
+  <desc id="d">terraform apply in envs/stg creates a Neon project named template-stg. The Render Blueprint, render.yaml, creates a Render web service named template-stg-api. A neonctl command copies the connection URLs from Neon into the Doppler stg config, Doppler syncs them to Render through its integration, and Render runs db:deploy against Neon every time the service starts.</desc>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap');
+    .sans{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B2B66"/></marker>
+  </defs>
+  <rect width="960" height="400" fill="#FBF7F0"/>
+  <g class="sans" text-anchor="middle" font-weight="700" fill="#1B2B66">
+    <rect x="20" y="40" width="190" height="82" rx="8" fill="#2E5AA7"/>
+    <text x="115" y="76" font-size="18" fill="#FBF7F0">terraform apply</text>
+    <text x="115" y="98" font-size="15" font-weight="400" fill="#FBF7F0">envs/stg</text>
+    <rect x="20" y="280" width="190" height="82" rx="8" fill="#2E5AA7"/>
+    <text x="115" y="316" font-size="18" fill="#FBF7F0">Render Blueprint</text>
+    <text x="115" y="338" font-size="15" font-weight="400" fill="#FBF7F0">render.yaml</text>
+    <rect x="380" y="40" width="220" height="82" rx="8" fill="#2E5AA7"/>
+    <text x="490" y="76" font-size="18" fill="#FBF7F0">Neon project</text>
+    <text x="490" y="98" font-size="15" font-weight="400" fill="#FBF7F0">template-stg</text>
+    <rect x="380" y="280" width="220" height="82" rx="8" fill="#2E5AA7"/>
+    <text x="490" y="316" font-size="18" fill="#FBF7F0">Render web service</text>
+    <text x="490" y="338" font-size="15" font-weight="400" fill="#FBF7F0">template-stg-api</text>
+    <rect x="760" y="160" width="180" height="82" rx="8" fill="#FBEFC9" stroke="#1B2B66" stroke-width="2"/>
+    <text x="850" y="196" font-size="18" fill="#1B2B66">Doppler config</text>
+    <text x="850" y="218" font-size="15" font-weight="400" fill="#1B2B66">stg</text>
+  </g>
+  <g stroke="#1B2B66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)">
+    <path d="M212 81 H378"/>
+    <path d="M212 321 H378"/>
+    <path d="M490 278 V124"/>
+    <path d="M602 81 H850 V158"/>
+    <path d="M850 244 V321 H602"/>
+  </g>
+  <g class="sans" font-size="15" fill="#1B2B66">
+    <text x="500" y="205" text-anchor="start">db:deploy on start</text>
+    <text x="730" y="70" text-anchor="middle">neonctl, one command</text>
+    <text x="840" y="312" text-anchor="end">Doppler integration</text>
+  </g>
+</svg>
