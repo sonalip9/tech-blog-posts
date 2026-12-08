@@ -1,7 +1,7 @@
 ---
 title: "CI/CD for a side project: staging after green checks, production by hand, and a way back"
 subtitle: "Let Render deploy staging only after the GitHub checks pass, release production by hand with the Render CLI, run migrations before every deploy goes live, and roll back without panic."
-seoTitle: "GitHub Actions and Render: deploy after checks pass, manual production release, rollback"
+seoTitle: "GitHub Actions to Render: gated deploys, releases, rollback"
 slug: "github-actions-render-staging-production-rollback"
 series: "fullstack-monorepo"
 seriesPart: 7
