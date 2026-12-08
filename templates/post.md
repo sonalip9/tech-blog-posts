@@ -8,7 +8,7 @@ seriesPart: 0
 templateTag: "v0.0.0" # the tag the post describes; a patch tag (v0.5.1) if the template was fixed after the minor tag
 tags: []
 cover: "assets/cover.png" # 1200px wide or more, rendered from assets/cover.svg
-status: draft # idea | planned | draft-ready | draft | review | published
+status: draft # idea | planned | draft-ready | draft | review | ready | published | needs-sync (see SERIES.md)
 hashnodeUrl: ""
 publishedAt: ""
 ---
