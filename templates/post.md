@@ -1,7 +1,7 @@
 ---
 title: ""
 subtitle: ""
-seoTitle: ""
+seoTitle: "" # at most 60 characters, so search results show it whole
 slug: ""
 series: "fullstack-monorepo"
 seriesPart: 0
@@ -121,6 +121,7 @@ If you started your own project from the template, compare your repo against the
 - [ ] Command output in the post is real output, with secrets and resource IDs replaced by placeholders
 - [ ] Every dashboard step is marked **Dashboard step:** and listed under "The steps that need a dashboard"; everything else is a CLI command
 - [ ] The post uses each tool's own features: no hand-written replacement for something the tool ships, and no workarounds
+- [ ] `seoTitle` is 60 characters or fewer
 - [ ] Versions mentioned match the template's lockfile and pins
 - [ ] Options table and plan limits checked on the vendor's pricing page, with the date in DRAFT NOTES
 - [ ] Each adopted library has a seam, a lint rule and a swap note
