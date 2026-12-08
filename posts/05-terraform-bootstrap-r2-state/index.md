@@ -1,7 +1,7 @@
 ---
 title: "Terraform for side projects, part 1: a bootstrap layer and remote state on Cloudflare R2"
 subtitle: "Create the bucket that holds Terraform state, keep dev, staging and production apart, and test a reusable environment module without any cloud credentials."
-seoTitle: "Terraform remote state on Cloudflare R2, with a tested environment module"
+seoTitle: "Terraform remote state on Cloudflare R2 with a tested module"
 slug: "terraform-bootstrap-remote-state-cloudflare-r2"
 series: "fullstack-monorepo"
 seriesPart: 5
@@ -15,7 +15,6 @@ publishedAt: ""
 
 <!-- DRAFT NOTES (delete before publishing)
 - RUN: `terraform fmt`, `validate` and `test` pass on Terraform 1.17.3 in the template's CI. The author ran the bootstrap `terraform apply` against a real Cloudflare account on 2026-12-05 and it created the R2 bucket (after fixing the token permission and the Doppler variable name). NOT run: `terraform init` against that bucket as a backend, and `plan` in an environment folder. Search for TODO(verify).
-- OPEN QUESTION FROM THE BRIEF, DECIDED HERE: the IaC tool is Terraform (SERIES.md listed it as the default). OpenTofu and Pulumi are in the options table. Sonali to confirm or change.
 - Facts read on 2026-12-03: R2 pricing, R2 token docs, Terraform S3 backend docs, cloudflare provider 5.29.0 (registry JSON), Terraform 1.17.3 (releases index). Re-check before publishing.
 - Unverified: that `use_lockfile` works on R2 (R2 supports conditional writes; whether Terraform's lock uses them was not confirmed).
 -->
