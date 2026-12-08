@@ -1,7 +1,7 @@
 ---
 title: "Terraform for side projects, part 1: a bootstrap layer and remote state on Cloudflare R2"
 subtitle: "Create the bucket that holds Terraform state, keep dev, staging and production apart, and test a reusable environment module without any cloud credentials."
-seoTitle: "Terraform remote state on Cloudflare R2, with a tested environment module"
+seoTitle: "Terraform remote state on Cloudflare R2 with a tested module"
 slug: "terraform-bootstrap-remote-state-cloudflare-r2"
 series: "fullstack-monorepo"
 seriesPart: 5
