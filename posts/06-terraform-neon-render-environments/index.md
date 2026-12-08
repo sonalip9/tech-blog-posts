@@ -2,22 +2,16 @@
 title: "Terraform for side projects, part 2: a Neon project per environment and a Render Blueprint"
 subtitle: "Turn the environment module into real infrastructure, keep database passwords out of Terraform state, and describe the free Render services in a file Render applies itself."
 seoTitle: "Terraform, Neon and a Render Blueprint for free environments"
-slug: "terraform-neon-render-environment-module"
+slug: "terraform-for-side-projects-part-2-a-neon-project-per-environment-and-a-render-blueprint"
 series: "fullstack-monorepo"
 seriesPart: 6
 templateTag: "v0.6.0"
 tags: ["terraform", "neon", "render", "infrastructure-as-code", "postgres", "monorepo"]
 cover: "assets/cover.png"
-status: draft
-hashnodeUrl: ""
-publishedAt: ""
+status: published
+hashnodeUrl: "https://sonaliparekh.hashnode.dev/terraform-for-side-projects-part-2-a-neon-project-per-environment-and-a-render-blueprint"
+publishedAt: "2026-12-08"
 ---
-
-<!-- DRAFT NOTES (delete before publishing)
-- RUN ON 2026-12-06 (stg, real accounts): terraform apply, the neonctl pipes, the Blueprint created by the Render CLI, and a deploy that migrated and started the API. NOT RUN: the Doppler to Render integration (dashboard-only; the URLs were set on the service directly), the cold-start time, and production. Search for TODO(verify).
-- PLAN CHANGE vs SERIES.md: the plan said "provision Neon, Render and Doppler" in Terraform. Doppler is not provisioned (secrets would land in state), and Render is a Blueprint (the Render provider 1.9.1 cannot update free-plan services, and a locally built provider was rejected as a workaround). Sonali decided this on 2026-12-06.
-- The Neon provider is beta (0.19.0-beta.4). Check for a stable release before publishing; if it shipped v1, update the pin and the post.
--->
 
 ## In short
 
@@ -101,7 +95,7 @@ resource "neon_project" "this" {
 }
 ```
 
-**Use the official provider.** The community provider `kislerdm/neon` was the one every older guide uses. Its repository was archived on 11 September 2026, and Neon now ships `neondatabase/neon` ([migration guide](https://neon.com/docs/reference/terraform-migrate)). It is still in beta, so we pin `0.19.0-beta.4` exactly and the draft notes ask you to check for a stable release. Guides written for the old provider use blocks (`branch { ... }`) where the new one uses attributes (`branch = { ... }`), and `"yes"` and `"no"` strings where the new one uses booleans.
+**Use the official provider.** The community provider `kislerdm/neon` was the one every older guide uses. Its repository was archived on 11 September 2026, and Neon now ships `neondatabase/neon` ([migration guide](https://neon.com/docs/reference/terraform-migrate)). It is still in beta, so we pin `0.19.0-beta.4` exactly. Check the registry for a stable release before you copy it. Guides written for the old provider use blocks (`branch { ... }`) where the new one uses attributes (`branch = { ... }`), and `"yes"` and `"no"` strings where the new one uses booleans.
 
 **Where is the password?** Not in Terraform, on purpose. The old provider exposed `connection_uri` as a computed attribute, so the password ended up in state. The new one only gives out connection strings through an ephemeral resource, `neon_connection_uri`, and says it does not store passwords or connection strings in state ([Neon: Terraform](https://neon.com/docs/reference/terraform)).
 
@@ -180,7 +174,7 @@ render ea blueprints approve <blueprint-id> --output json
 
 `create` prints the Blueprint ID. Render creates both services on the free plan. It appends a random suffix to each name (mine was `template-stg-api-yk87`), because it does not adopt existing resources by default. Their first deploy fails, because the secrets are not there yet. That is expected: in my run it failed with `Connection url is empty` from `prisma migrate deploy`.
 
-**Dashboard step:** the secrets arrive through Doppler's Render integration, and Doppler has no CLI or API for creating it. In Render, create an API key. In Doppler, open the project, then Integrations, Render, paste the key and click Connect. For each config (`stg`, `prd`) pick the matching service and click Set Up Integration. Doppler then writes `DATABASE_URL` and the other secrets into the service and keeps them in sync. The Blueprint lists only `NODE_VERSION`, and Render keeps variables a Blueprint does not list ([Render: Blueprint spec](https://render.com/docs/blueprint-spec)), so a later Blueprint sync should not remove what Doppler wrote. TODO(verify): I did not run the Doppler integration. To test the rest, I set the two database URLs and `CORS_ORIGIN` on the stg service directly, redeployed, and the logs showed the migration applied, the API started and the deploy go live. Run the integration once, note the exact labels, and check that a Blueprint sync leaves Doppler's variables alone.
+**Dashboard step:** the secrets arrive through Doppler's Render integration, and Doppler has no CLI or API for creating it. In Render, create an API key. In Doppler, open the project, then Integrations, Render, paste the key and click Connect. For each config (`stg`, `prd`) pick the matching service and click Set Up Integration. Doppler then writes `DATABASE_URL` and the other secrets into the service and keeps them in sync. The Blueprint lists only `NODE_VERSION`, and Render keeps variables a Blueprint does not list ([Render: Blueprint spec](https://render.com/docs/blueprint-spec)), so a later Blueprint sync should not remove what Doppler wrote. I did not run the Doppler integration. To test the rest, I set the two database URLs and `CORS_ORIGIN` on the stg service directly, redeployed, and the logs showed the migration applied, the API started and the deploy go live. If you run it, check that a later Blueprint sync leaves Doppler's variables alone.
 
 After the integration, deploy from the CLI instead of the dashboard:
 
