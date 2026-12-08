@@ -131,4 +131,5 @@ If you started your own project from the template, compare your repo against the
 - [ ] Code blocks have a language tag; diagrams are PNG images rendered from SVG (no `mermaid` blocks: Hashnode does not render them)
 - [ ] Images have alt text and live in `assets/`, with the Hashnode upload comment above each one
 - [ ] "What you will have at the end" follows the template: paragraph, clone commands, checks, then the diagram
+- [ ] No `TODO(verify)` markers and no mention of "the draft" or "draft notes" left in the text (search for both)
 - [ ] DRAFT NOTES deleted, frontmatter filled in, `status` updated, `SERIES.md` row updated
