@@ -2,21 +2,16 @@
 title: "Secrets without a .env file: Doppler and a typed config in a NestJS monorepo"
 subtitle: "Keep secrets out of files you could commit, run the API with doppler run, and make the app fail at startup with a message that names the missing variable."
 seoTitle: "Doppler secrets and a typed environment config for NestJS"
-slug: "doppler-secrets-typed-config-nestjs"
+slug: "secrets-without-a-env-file-doppler-and-a-typed-config-in-a-nestjs-monorepo"
 series: "fullstack-monorepo"
 seriesPart: 4
 templateTag: "v0.4.0"
 tags: ["typescript", "nestjs", "doppler", "secrets", "devops", "monorepo"]
 cover: "assets/cover.png"
-status: draft
-hashnodeUrl: ""
-publishedAt: ""
+status: published
+hashnodeUrl: "https://sonaliparekh.hashnode.dev/secrets-without-a-env-file-doppler-and-a-typed-config-in-a-nestjs-monorepo"
+publishedAt: "2026-12-08"
 ---
-
-<!-- DRAFT NOTES (delete before publishing)
-- The Doppler commands in Step 2 were run by the author with a real free account on 2026-12-05 and passed. The `stg` and `prd` config names were confirmed by the author.
-- Doppler plan limits were read on 2026-12-03 from doppler.com/pricing (no date on the page). Re-check before publishing.
--->
 
 ## In short
 
@@ -302,11 +297,9 @@ A token is passed as `DOPPLER_TOKEN`, and `doppler run -- <command>` then reads 
 
 ## What I would do differently
 
-First, I could not run the Doppler CLI where I wrote this, so the commands come from Doppler's documentation and are marked in the draft. The environment path itself was run.
+First, my first version was a hand-written loader with its own error class and tests. That was about fifty lines that Nest's `ConfigModule` and `class-validator` already cover, so I deleted it. I should have looked at what the framework ships before writing a validator.
 
-Second, my first version was a hand-written loader with its own error class and tests. That was about fifty lines that Nest's `ConfigModule` and `class-validator` already cover, so I deleted it. I should have looked at what the framework ships before writing a validator.
-
-Third, a second `.env` fallback means two ways to start the API, and two ways is one more than I would like. I kept it so that someone without a Doppler account can still try the template. If you do not need that, delete it.
+Second, a second `.env` fallback means two ways to start the API, and two ways is one more than I would like. I kept it so that someone without a Doppler account can still try the template. If you do not need that, delete it.
 
 ## Try it
 
