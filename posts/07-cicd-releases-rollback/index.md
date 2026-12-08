@@ -2,22 +2,16 @@
 title: "CI/CD for a side project: staging after green checks, production by hand, and a way back"
 subtitle: "Let Render deploy staging only after the GitHub checks pass, release production by hand with the Render CLI, run migrations before every deploy goes live, and roll back without panic."
 seoTitle: "GitHub Actions to Render: gated deploys, releases, rollback"
-slug: "github-actions-render-staging-production-rollback"
+slug: "ci-cd-for-a-side-project-staging-after-green-checks-production-by-hand-and-a-way-back"
 series: "fullstack-monorepo"
 seriesPart: 7
 templateTag: "v0.7.0"
 tags: ["github-actions", "cicd", "render", "devops", "postgres", "monorepo"]
 cover: "assets/cover.png"
-status: draft
-hashnodeUrl: ""
-publishedAt: ""
+status: published
+hashnodeUrl: "https://sonaliparekh.hashnode.dev/ci-cd-for-a-side-project-staging-after-green-checks-production-by-hand-and-a-way-back"
+publishedAt: "2026-12-08"
 ---
-
-<!-- DRAFT NOTES (delete before publishing)
-- NOT RUN ON RENDER YET: the staging deploy through checksPass (it starts with the first push to main after v0.7.0 is merged), a production release, and a rollback. The production Render service and the `production` GitHub environment do not exist yet. Search for TODO(verify).
-- CHECKED on 2026-12-07: the template's CI passes on the PR, `pnpm check` passes locally, the production gate's `gh api` + `jq` line returns `success` for a real green commit, and the `gh` setup commands match gh 2.89's help and GitHub's REST docs. The Render CLI v2.41.1 zip matches the SHA-256 in its release's SHA256SUMS file.
-- PLAN CHANGE vs the first draft: a hand-written Render API client (scripts/render-deploy.mjs, 16 tests) was replaced by Render's own checksPass trigger and the Render CLI, under the "use the tool's own features, not hand-written code" rule.
--->
 
 ## In short
 
@@ -103,7 +97,7 @@ You already saw the line in part 6. The Render service runs the migrations as pa
 startCommand: pnpm --filter @template/api db:deploy && node apps/api/dist/main.js
 ```
 
-`db:deploy` is `prisma migrate deploy` from part 3: it only applies committed migrations, and it takes a Postgres advisory lock, so running it twice is safe. If it fails, the command exits before the API starts, the new version never goes live, and Render keeps serving the old one. So the order of a release is build, migrate, switch, and if the migration fails, nobody sees the new version. TODO(verify): break a migration on purpose on staging and note the deploy status Render shows.
+`db:deploy` is `prisma migrate deploy` from part 3: it only applies committed migrations, and it takes a Postgres advisory lock, so running it twice is safe. If it fails, the command exits before the API starts, the new version never goes live, and Render keeps serving the old one. So the order of a release is build, migrate, switch, and if the migration fails, nobody sees the new version. I have not yet broken a migration on purpose to see which deploy status Render shows.
 
 Render's pre-deploy command would do the same job before the start, but Render skips it on the free plan, which part 6 uses ([Render: deploys](https://render.com/docs/deploys#pre-deploy-command)). The cost of migrate-on-start is that every restart re-runs `db:deploy` and waits for it. If you move to a paid instance, move the command to `preDeployCommand`.
 
@@ -166,7 +160,7 @@ To upgrade the CLI, change the version and the checksum together.
 
 The job runs in the `production` environment. In that environment you can require a reviewer, so a release needs a second click. GitHub documents required reviewers as available for public repositories on the Free, Pro and Team plans, and environments for private repositories need a paid plan. If yours is private on the Free plan, the workflow still runs but nobody has to approve it. The permissions are minimal: `contents: read` to check out and `checks: read` to read the check runs. Once you name any permission, every other one is set to none ([GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token)). A `concurrency` group with `cancel-in-progress: false` keeps a second release from cancelling one that is running ([concurrency](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency)).
 
-TODO(verify): run this once against a real production service, and note what the Render dashboard shows.
+At the time of writing I had not run a release against a real production service.
 
 ### Why tags and not "latest main"
 
@@ -205,7 +199,7 @@ gh secret set RENDER_API_KEY --env production --repo "$REPO"
 gh variable set RENDER_SERVICE_ID --env production --repo "$REPO" --body <production service id>
 ```
 
-On a private repository on the Free plan, leave out the two `-F` flags: required reviewers are not available there. TODO(verify): run these three commands against a real repository.
+On a private repository on the Free plan, leave out the two `-F` flags: required reviewers are not available there. I checked these commands against `gh`'s help and GitHub's REST documentation, but have not run them against a real repository.
 
 ## Swap it
 
