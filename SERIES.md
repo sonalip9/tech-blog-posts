@@ -18,8 +18,7 @@ folder, and a short "how to swap" note in the template's `docs/swapping/`.
 | 05 | Terraform I: bootstrap layer, remote state in Cloudflare R2, reusable environment module | v0.5.1 | published |
 | 06 | Terraform II and Render: a Neon project per environment in Terraform, the free Render services in a `render.yaml` Blueprint; secrets stay in Doppler, not in state | v0.6.0 | published |
 | 07 | CI/CD and releases: Render deploys after checks pass, migrations on start, manual prod release with the Render CLI and rollback | v0.7.0 | published |
-| 08 | Evals before features: a small LLM feature behind a port, an eval suite in Vitest that gates CI like tests, and a measured model swap | v0.8.0 | planned |
-| 09 | Optional: mobile builds and OTA, file storage on R2, auth | v0.9.0 | idea |
+| 08 | Optional: mobile builds and OTA, file storage on R2, auth | v0.8.0 | idea |
 
 Status values, in order:
 
@@ -34,7 +33,7 @@ Status values, in order:
 | `published` | Live on Hashnode, `hashnodeUrl` and `publishedAt` filled in, and the backup matches the live text. | The live post or the backup changes. |
 | `needs-sync` | Live, but the backup and Hashnode differ (a fix not yet applied on one side). | Both match again, then back to `published`. |
 
-Next up: post 08, evals before features. The core series (posts 01 to 07) is published; post 09 is an idea.
+Next up: the core series is complete (posts 01 to 07 are published). Post 08 is an idea: decide whether to write it.
 
 The template repo is built in Claude Code, and each tag is verified with `pnpm check` before its post is written.
 
@@ -60,12 +59,13 @@ Defaults are what the template uses. Check current pricing and free tiers when w
 
 System design posts: separate series, to be planned once this one is published.
 
-AI post ideas (status `idea`; each builds on the template and would get its own tag if written). The first one, evals before features, is now post 08:
+AI series: a separate series in its own repo (not part of this one). Repo and series name not decided yet. Its first post is planned; the rest are ideas.
 
-| Idea | What it covers |
-|---|---|
-| An LLM adapter | Model vendors behind a port/adapter seam in NestJS; compare cost and latency with real numbers. |
-| RAG on Neon pgvector | Retrieval over the series' own posts, with retrieval quality measured and tuned. |
-| An MCP server for the monorepo | Typed, tested tools that coding agents can call. |
-| Agent-assisted development, measured | What AI agents sped up in this series, what had to be fixed by hand, and the guardrails added. |
-| LLM observability on a budget | Trace prompts, tokens and costs with managed tools; chart them in Dash. |
+| Idea | What it covers | Status |
+|---|---|---|
+| Evals before features | A small LLM feature behind a port, an eval suite that gates CI like tests, and a measured model swap. | planned |
+| An LLM adapter | Model vendors behind a port/adapter seam in NestJS; compare cost and latency with real numbers. | idea |
+| RAG on Neon pgvector | Retrieval over the series' own posts, with retrieval quality measured and tuned. | idea |
+| An MCP server for the monorepo | Typed, tested tools that coding agents can call. | idea |
+| Agent-assisted development, measured | What AI agents sped up in this series, what had to be fixed by hand, and the guardrails added. | idea |
+| LLM observability on a budget | Trace prompts, tokens and costs with managed tools; chart them in Dash. | idea |
