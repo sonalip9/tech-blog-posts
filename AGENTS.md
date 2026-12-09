@@ -8,7 +8,7 @@ Markdown source and backups for the posts on Sonali's Hashnode blog. Posts live 
 - Embed the PNG, not the SVG, with alt text that states what the diagram shows. Put this comment on the line above it:
   `<!-- Hashnode: upload assets/<name>.png in the editor; it gives you a CDN URL to use instead of the relative path below. -->`
 - Use the brand colors and fonts from `posts/fullstack-monorepo/01-monorepo-foundation/assets/*.svg` (cream `#FBF7F0`, blue `#2E5AA7`, ink `#1B2B66`, yellow `#FBEFC9`). Give the SVG `width` and `height` attributes: the script reads the size from them (2x for diagrams, 1x for covers 1200px wide or more).
-- **Every post has a "What you will have at the end" section** in this order: one paragraph on the finished state (no commands), the `git clone --branch <tag>` commands to get it, the checks that prove it works, then the diagram or table. Account and CLI setup belongs in the steps. Post 1 of the fullstack series is the model; the series template (`templates/<series>.md`) has the skeleton.
+- **Every post in the fullstack series has a "What you will have at the end" section** (the AI series is methods and results, so its template has "Results" and "Reference code" sections instead) in this order: one paragraph on the finished state (no commands), the `git clone --branch <tag>` commands to get it, the checks that prove it works, then the diagram or table. Account and CLI setup belongs in the steps. Post 1 of the fullstack series is the model; the series template (`templates/<series>.md`) has the skeleton.
 
 ## Writing and checking a post
 
