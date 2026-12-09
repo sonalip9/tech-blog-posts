@@ -6,8 +6,8 @@
 // The brand fonts (Libre Baskerville, Atkinson Hyperlegible) load from Google Fonts,
 // so you need to be online.
 //
-//   node scripts/render-images.mjs posts/02-two-frontends-one-ui-package
-//   node scripts/render-images.mjs posts/02-two-frontends-one-ui-package repo-after-part-2   # only one image
+//   node scripts/render-images.mjs posts/fullstack-monorepo/02-two-frontends-one-ui-package
+//   node scripts/render-images.mjs posts/fullstack-monorepo/02-two-frontends-one-ui-package repo-after-part-2   # only one image
 //   CHROME="/path/to/chrome" node scripts/render-images.mjs <post>      # pick a browser
 //   CHROME_FLAGS="--no-sandbox" node scripts/render-images.mjs <post>   # extra Chrome flags (CI, containers)
 import { spawn } from 'node:child_process';
