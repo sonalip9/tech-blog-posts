@@ -41,6 +41,8 @@ Status values are defined in the [root `SERIES.md`](../../SERIES.md#status-value
 
 Dropped (Sonali, 2026-12-09): a sixth post on agent-assisted development. Skipping a repo-setup post is also deliberate.
 
+Each post has a folder with an `index.md` at `planned` (outline only, frontmatter filled from this plan). Posts move to `draft-ready` when the repo tag exists and the outline matches it.
+
 Next up: decide the eval set size and the repo tag names, then create the repo and write post 01.
 
 ## How we measure
