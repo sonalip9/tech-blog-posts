@@ -3,7 +3,7 @@
 Markdown source for the posts on Sonali's Hashnode blog.
 This repo is the source of truth for drafts; Hashnode is where posts are published.
 
-Series so far: **Build, Measure, Learn: Tech & Data** (`fullstack-monorepo`), a fullstack TypeScript
+Series so far: **Full-Stack Monorepo with TypeScript** (`fullstack-monorepo`), a fullstack TypeScript
 monorepo walkthrough that pairs with the public template repo `fullstack-monorepo-template`
 (one git tag per post). More series and standalone posts are listed in `SERIES.md`.
 
