@@ -8,7 +8,7 @@ seriesPart: 0
 templateTag: "v0.0.0" # the tag the post describes; a patch tag (v0.5.1) if the template was fixed after the minor tag
 tags: []
 cover: "assets/cover.png" # 1200px wide or more, rendered from assets/cover.svg
-status: draft # idea | planned | draft-ready | draft | review | ready | published | needs-sync (see SERIES.md)
+status: draft # idea | planned | draft-ready | draft | review | ready | published | needs-sync (see the root SERIES.md)
 hashnodeUrl: ""
 publishedAt: ""
 ---
@@ -16,7 +16,7 @@ publishedAt: ""
 <!-- DRAFT NOTES (delete before publishing)
 - RUN ON <date> (<environment>, real accounts): the commands that were run and passed.
 - NOT RUN: what was not run, and why. Each one also has an inline TODO(verify) in the post. Search for TODO(verify).
-- PLAN CHANGE vs SERIES.md: what changed from the plan, why, and who decided it on which date. Update the SERIES.md row too.
+- PLAN CHANGE vs posts/fullstack-monorepo/SERIES.md: what changed from the plan, why, and who decided it on which date. Update the row there too.
 - Facts read on <date>: pricing pages, plan limits, tool versions. Re-check before publishing.
 -->
 
@@ -132,4 +132,4 @@ If you started your own project from the template, compare your repo against the
 - [ ] Images have alt text and live in `assets/`, with the Hashnode upload comment above each one
 - [ ] "What you will have at the end" follows the template: paragraph, clone commands, checks, then the diagram
 - [ ] No `TODO(verify)` markers and no mention of "the draft" or "draft notes" left in the text (search for both)
-- [ ] DRAFT NOTES deleted, frontmatter filled in, `status` updated, `SERIES.md` row updated
+- [ ] DRAFT NOTES deleted, frontmatter filled in, `status` updated, the row in `posts/fullstack-monorepo/SERIES.md` updated
