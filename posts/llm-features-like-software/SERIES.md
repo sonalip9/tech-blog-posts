@@ -31,15 +31,17 @@ A support-ticket triage service: a ticket goes in, a category, a priority and a 
 
 | # | Post | Method | Number it reports | Repo tag | Status |
 |---|---|---|---|---|---|
-| 01 | Evals before features | Write the spec and a hand-labelled eval set first. Put the model behind a `Triage` port with a fake adapter. Score with Vitest: schema validity, category accuracy, priority accuracy. CI fails when the score drops below a threshold. | Baseline score on the eval set | `post-01` | planned |
+| 01 | Evals before features | Write the spec and a hand-labelled eval set first. Put the model behind a `Triage` port with a fake adapter. Score with pytest: schema validity, category accuracy, priority accuracy. CI fails when the score drops below a threshold. | Baseline score on the eval set | `post-01` | planned |
 | 02 | Same port, different models | Run the same eval set on local Ollama, Groq-hosted open models and Gemini's free tier. Handle structured output, timeouts, retries and rate limits in the adapters. | Accuracy, latency and failure rate per model; computed cost at paid list prices | `post-02` | planned |
-| 03 | Observability on a budget | Log each call (model, tokens, latency, score) to Neon and chart it in a Dash app (Python, uv). Add a spend cap and a quality-drift alert. | One week of latency and quality drift | `post-03` | planned |
+| 03 | Observability on a budget | Log each call (model, tokens, latency, score) to Neon and chart it in a Dash app. Add a spend cap and a quality-drift alert. | One week of latency and quality drift | `post-03` | planned |
 | 04 | Drafting replies with RAG | Retrieve help-doc passages and similar past tickets from Neon pgvector. Judge retrieval and the reply separately, and check any LLM judge against hand labels. | Retrieval recall and reply faithfulness, before and after tuning | `post-04` | planned |
-| 05 | An MCP server for the triage service | Expose search and triage as MCP tools over the same ports, using the official TypeScript SDK. Test with MCP Inspector, then check whether a model picks the right tool. | Tool-selection accuracy | `post-05` | planned |
+| 05 | An MCP server for the triage service | Expose search and triage as MCP tools over the same ports, using the official Python SDK. Test with MCP Inspector, then check whether a model picks the right tool. | Tool-selection accuracy | `post-05` | planned |
 
 Status values are defined in the [root `SERIES.md`](../../SERIES.md#status-values).
 
 Dropped (Sonali, 2026-12-09): a sixth post on agent-assisted development. Skipping a repo-setup post is also deliberate.
+
+Changed (Sonali, 2026-12-12): the repo is Python (uv, ruff, mypy, pytest, pydantic) instead of TypeScript, so one stack covers every post, including the Dash app. The repo's `docs/plan.md` records the decision.
 
 Each post has a folder with an `index.md` at `planned` (outline only, frontmatter filled from this plan). Posts move to `draft-ready` when the repo tag exists and the outline matches it.
 
@@ -65,11 +67,11 @@ Defaults are what the repo uses. Check current limits, prices and docs when writ
 |---|---|---|
 | Local model runtime | Ollama | llama.cpp, LM Studio |
 | Hosted models (free tier) | Groq and Gemini | Other providers with a free tier, or a gateway such as OpenRouter |
-| Eval runner | Vitest with project-owned scorers | A dedicated eval tool such as promptfoo |
-| Structured output | The provider's own JSON-schema support, validated with Zod | Prompt-only JSON with a repair step |
+| Eval runner | pytest with project-owned scorers | A dedicated eval tool such as promptfoo |
+| Structured output | The provider's own JSON-schema support, validated with pydantic | Prompt-only JSON with a repair step |
 | Vector store | pgvector on Neon | A dedicated vector database |
-| Observability app | Dash (Python, uv) on Neon | A hosted LLM tracing tool; Grafana on the same data |
-| MCP server | Official TypeScript SDK | Other language SDKs |
+| Observability app | Dash on Neon, in the same uv project | A hosted LLM tracing tool; Grafana on the same data |
+| MCP server | Official Python SDK | Other language SDKs |
 
 ## Facts read so far
 
