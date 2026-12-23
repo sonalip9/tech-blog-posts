@@ -8,7 +8,7 @@ seriesPart: 4
 templateTag: "v0.4.0"
 tags: ["typescript", "nestjs", "doppler", "secrets", "devops", "monorepo"]
 cover: "assets/cover.png"
-status: published
+status: needs-sync
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/secrets-without-a-env-file-doppler-and-a-typed-config-in-a-nestjs-monorepo"
 publishedAt: "2026-12-08"
 ---
@@ -312,6 +312,14 @@ pnpm check
 ```
 
 If you started your own project from the template, compare your repo against the tag with `git diff v0.3.0 v0.4.0`.
+
+> **Starting your own project?** You can now create one from the latest version of the template:
+>
+> ```bash
+> npm create @sonalip9/fullstack-monorepo@latest my-app
+> ```
+>
+> The latest version may be ahead of this post. To follow along with the code exactly as described here, use the tagged `git clone` command for this post.
 
 ## What is next
 
