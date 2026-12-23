@@ -8,7 +8,7 @@ seriesPart: 2
 templateTag: "v0.2.0"
 tags: ["typescript", "expo", "nextjs", "tamagui", "monorepo", "react-native"]
 cover: "assets/cover.png"
-status: needs-sync
+status: published
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/expo-nextjs-shared-ui-package-tamagui"
 publishedAt: "2026-12-03"
 ---

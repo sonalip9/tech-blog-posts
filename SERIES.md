@@ -7,7 +7,7 @@ Each series has its own plan in `posts/<series>/SERIES.md`. The folder name is t
 
 | Series | Hashnode series | Code repo | Folder and plan | Template | Status |
 |---|---|---|---|---|---|
-| `fullstack-monorepo` | Full-Stack Monorepo with TypeScript | `fullstack-monorepo-template`, one tag per post | [`posts/fullstack-monorepo/`](posts/fullstack-monorepo/SERIES.md) | [`templates/fullstack-monorepo.md`](templates/fullstack-monorepo.md) | posts 01 to 07 live, some need sync; 08 is an idea |
+| `fullstack-monorepo` | Full-Stack Monorepo with TypeScript | `fullstack-monorepo-template`, one tag per post | [`posts/fullstack-monorepo/`](posts/fullstack-monorepo/SERIES.md) | [`templates/fullstack-monorepo.md`](templates/fullstack-monorepo.md) | posts 01 to 07 published, 08 is an idea |
 | `llm-features-like-software` | Shipping LLM Features Like Software | `ticket-triage-ai` (new, not from the template), one tag per post | [`posts/llm-features-like-software/`](posts/llm-features-like-software/SERIES.md) | [`templates/llm-features-like-software.md`](templates/llm-features-like-software.md) | 5 posts planned, repo not created yet |
 
 To add a series: create `posts/<series>/` with a `SERIES.md` and `templates/<series>.md`, then add a row here. Do not copy the status values below; link to them.

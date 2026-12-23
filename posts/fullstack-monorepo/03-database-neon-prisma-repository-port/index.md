@@ -8,7 +8,7 @@ seriesPart: 3
 templateTag: "v0.3.0"
 tags: ["typescript", "nestjs", "prisma", "postgres", "neon", "monorepo"]
 cover: "assets/cover.png"
-status: needs-sync
+status: published
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/a-database-behind-a-repository-port-neon-and-prisma-in-a-nestjs-monorepo"
 publishedAt: "2026-12-08"
 ---
