@@ -15,7 +15,7 @@ publishedAt: ""
 
 <!-- OUTLINE (from posts/llm-features-like-software/SERIES.md; replace with the post when writing starts)
 - Problem: Reusing the same ports behind a second interface, and measuring whether a model uses the tools correctly.
-- Method: Expose search and triage as MCP tools over the same ports, using the official TypeScript SDK. Test with MCP Inspector, then check whether a model picks the right tool.
+- Method: Expose search and triage as MCP tools over the same ports, using the official Python SDK. Test with MCP Inspector, then check whether a model picks the right tool.
 - Number it reports: Tool-selection accuracy
 - Last post of the series: close with what the five posts measured and what was not measured.
 -->

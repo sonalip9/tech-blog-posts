@@ -15,7 +15,7 @@ publishedAt: ""
 
 <!-- OUTLINE (from posts/llm-features-like-software/SERIES.md; replace with the post when writing starts)
 - Problem: Why an LLM feature starts with a test set, not a prompt. Where it sits in the running example (support-ticket triage): the first post, so it introduces the example, the synthetic eval set and the port.
-- Method: Write the spec and a hand-labelled eval set first. Put the model behind a `Triage` port with a fake adapter. Score with Vitest: schema validity, category accuracy, priority accuracy. CI fails when the score drops below a threshold.
+- Method: Write the spec and a hand-labelled eval set first. Put the model behind a `Triage` port with a fake adapter. Score with pytest: schema validity, category accuracy, priority accuracy. CI fails when the score drops below a threshold.
 - Number it reports: Baseline score on the eval set
 - Next: run the same eval set on several models (post 02).
 -->
