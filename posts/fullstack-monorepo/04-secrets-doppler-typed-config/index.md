@@ -313,6 +313,14 @@ pnpm check
 
 If you started your own project from the template, compare your repo against the tag with `git diff v0.3.0 v0.4.0`.
 
+> **Starting your own project?** You can now create one from the latest version of the template:
+>
+> ```bash
+> npm create @sonalip9/fullstack-monorepo@latest my-app
+> ```
+>
+> The latest version may be ahead of this post. To follow along with the code exactly as described here, use the tagged `git clone` command for this post.
+
 ## What is next
 
 So far everything runs on your machine. In parts 5 and 6 the infrastructure becomes code. Part 5 starts Terraform: a bootstrap layer, remote state in Cloudflare R2 and a reusable environment module. Part 6 uses it to create a Neon project for each environment and describes the Render services in a Blueprint file, and part 7 deploys to them.

@@ -343,6 +343,14 @@ terraform test
 
 If you started your own project from the template, compare your repo against the tag with `git diff v0.4.0 v0.5.1`.
 
+> **Starting your own project?** You can now create one from the latest version of the template:
+>
+> ```bash
+> npm create @sonalip9/fullstack-monorepo@latest my-app
+> ```
+>
+> The latest version may be ahead of this post. To follow along with the code exactly as described here, use the tagged `git clone` command for this post.
+
 ## What is next
 
 The environment module so far only names things. In part 6 it gets a real resource: a Neon project per environment, so one `terraform apply` per environment replaces most of the clicking from part 3. The Render services go in a Blueprint file instead, and Doppler stays outside Terraform; part 6 explains both.

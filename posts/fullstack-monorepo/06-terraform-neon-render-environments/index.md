@@ -253,6 +253,14 @@ terraform test
 
 If you started your own project from the template, compare your repo against the tag with `git diff v0.5.1 v0.6.0`.
 
+> **Starting your own project?** You can now create one from the latest version of the template:
+>
+> ```bash
+> npm create @sonalip9/fullstack-monorepo@latest my-app
+> ```
+>
+> The latest version may be ahead of this post. To follow along with the code exactly as described here, use the tagged `git clone` command for this post.
+
 ## What is next
 
 The infrastructure exists, but code only reaches it when you deploy by hand. In part 7 we add GitHub Actions: a pipeline that tests every change, Render deploying staging only after those checks pass, a manual production release with the Render CLI, and a way back, with migrations running on start.

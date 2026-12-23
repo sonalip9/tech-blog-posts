@@ -360,12 +360,20 @@ Check out the exact state of this post:
 git clone --branch v0.1.1 https://github.com/sonalip9/fullstack-monorepo-template.git
 ```
 
-To start your own project, click **Use this template** on [fullstack-monorepo-template](https://github.com/sonalip9/fullstack-monorepo-template) (GitHub explains [creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)), then rename the package scope. This replaces `@template/` everywhere and refreshes the lockfile:
+To start your own project, click **Use this template** on [fullstack-monorepo-template](https://github.com/sonalip9/fullstack-monorepo-template) (GitHub explains [creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)), then clone your new repository and run setup inside it. This renames the `@template/` package scope and installs the dependencies:
 
 ```bash
-pnpm rename-scope @acme
+node packages/cli/src/main.ts setup --scope @acme
 pnpm check
 ```
+
+> **Starting your own project?** You can now create one from the latest version of the template:
+>
+> ```bash
+> npm create @sonalip9/fullstack-monorepo@latest my-app
+> ```
+>
+> The latest version may be ahead of this post. To follow along with the code exactly as described here, use the tagged `git clone` command for this post.
 
 In part 2, the template gets two frontends, an Expo app and a Next.js app, that share one UI package and the types you saw here, and both call `/health`.
 

@@ -437,6 +437,14 @@ pnpm check
 
 If you started your own project from the template in part 1, compare your repo against the tag with `git diff v0.1.0 v0.2.0`.
 
+> **Starting your own project?** You can now create one from the latest version of the template:
+>
+> ```bash
+> npm create @sonalip9/fullstack-monorepo@latest my-app
+> ```
+>
+> The latest version may be ahead of this post. To follow along with the code exactly as described here, use the tagged `git clone` command for this post.
+
 ## What is next
 
 The apps now show live data from the API, but the API does not store anything. In part 3, the template gets a database: Neon Postgres and Prisma behind a repository port, with migrations and a separate dev branch. It is the second library to follow the seam rule.

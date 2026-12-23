@@ -471,6 +471,14 @@ pnpm dev
 
 If you started your own project from the template, compare your repo against the tag with `git diff v0.2.0 v0.3.0`.
 
+> **Starting your own project?** You can now create one from the latest version of the template:
+>
+> ```bash
+> npm create @sonalip9/fullstack-monorepo@latest my-app
+> ```
+>
+> The latest version may be ahead of this post. To follow along with the code exactly as described here, use the tagged `git clone` command for this post.
+
 ## What is next
 
 The database URL now sits in a `.env` file, and the API needs it to start. In part 4 we move configuration into Doppler: one project, one config per environment, and `doppler run` for local development, so a secret never lives in a file you could commit.
