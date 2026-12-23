@@ -8,7 +8,7 @@ seriesPart: 7
 templateTag: "v0.7.0"
 tags: ["github-actions", "cicd", "render", "devops", "postgres", "monorepo"]
 cover: "assets/cover.png"
-status: published
+status: needs-sync
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/ci-cd-for-a-side-project-staging-after-green-checks-production-by-hand-and-a-way-back"
 publishedAt: "2026-12-08"
 ---
@@ -229,6 +229,14 @@ pnpm check
 ```
 
 If you started your own project from the template, compare your repo against the tag with `git diff v0.6.0 v0.7.0`.
+
+> **Starting your own project?** You can now create one from the latest version of the template:
+>
+> ```bash
+> npm create @sonalip9/fullstack-monorepo@latest my-app
+> ```
+>
+> The latest version may be ahead of this post. To follow along with the code exactly as described here, use the tagged `git clone` command for this post.
 
 ## What is next
 
