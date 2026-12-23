@@ -8,7 +8,7 @@ seriesPart: 6
 templateTag: "v0.6.0"
 tags: ["terraform", "neon", "render", "infrastructure-as-code", "postgres", "monorepo"]
 cover: "assets/cover.png"
-status: published
+status: needs-sync
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/terraform-for-side-projects-part-2-a-neon-project-per-environment-and-a-render-blueprint"
 publishedAt: "2026-12-08"
 ---
@@ -252,6 +252,14 @@ terraform test
 ```
 
 If you started your own project from the template, compare your repo against the tag with `git diff v0.5.1 v0.6.0`.
+
+> **Starting your own project?** You can now create one from the latest version of the template:
+>
+> ```bash
+> npm create @sonalip9/fullstack-monorepo@latest my-app
+> ```
+>
+> The latest version may be ahead of this post. To follow along with the code exactly as described here, use the tagged `git clone` command for this post.
 
 ## What is next
 
