@@ -11,18 +11,18 @@ folder, and a short "how to swap" note in the template's `docs/swapping/`.
 
 | # | Post | Template tag | Status |
 |---|---|---|---|
-| 01 | Monorepo foundation + API: pnpm workspaces and catalogs, Turborepo, shared config and types packages, git hooks, NestJS API with `/health` | v0.1.1 | published |
-| 02 | Two frontends, one UI package: Expo and Next.js sharing a Tamagui-based UI package and the shared types | v0.2.0 | published |
-| 03 | Database: Neon and Prisma behind a repository port, migrations, a dev branch | v0.3.0 | published |
-| 04 | Secrets: Doppler layout, running locally with `doppler run` | v0.4.0 | published |
-| 05 | Terraform I: bootstrap layer, remote state in Cloudflare R2, reusable environment module | v0.5.1 | published |
-| 06 | Terraform II and Render: a Neon project per environment in Terraform, the free Render services in a `render.yaml` Blueprint; secrets stay in Doppler, not in state | v0.6.0 | published |
-| 07 | CI/CD and releases: Render deploys after checks pass, migrations on start, manual prod release with the Render CLI and rollback | v0.7.0 | published |
+| 01 | Monorepo foundation + API: pnpm workspaces and catalogs, Turborepo, shared config and types packages, git hooks, NestJS API with `/health` | v0.1.1 | needs-sync |
+| 02 | Two frontends, one UI package: Expo and Next.js sharing a Tamagui-based UI package and the shared types | v0.2.0 | needs-sync |
+| 03 | Database: Neon and Prisma behind a repository port, migrations, a dev branch | v0.3.0 | needs-sync |
+| 04 | Secrets: Doppler layout, running locally with `doppler run` | v0.4.0 | needs-sync |
+| 05 | Terraform I: bootstrap layer, remote state in Cloudflare R2, reusable environment module | v0.5.1 | needs-sync |
+| 06 | Terraform II and Render: a Neon project per environment in Terraform, the free Render services in a `render.yaml` Blueprint; secrets stay in Doppler, not in state | v0.6.0 | needs-sync |
+| 07 | CI/CD and releases: Render deploys after checks pass, migrations on start, manual prod release with the Render CLI and rollback | v0.7.0 | needs-sync |
 | 08 | Optional: mobile builds and OTA, file storage on R2, auth | v0.8.0 | idea |
 
 Status values are defined in the [root `SERIES.md`](../../SERIES.md#status-values).
 
-Next up: the core series is complete (posts 01 to 07 are published). Post 08 is an idea: decide whether to write it.
+Next up: the core series is complete (posts 01 to 07 are live; their npm note still has to be copied to Hashnode). Post 08 is an idea: decide whether to write it.
 
 The template repo is built in Claude Code, and each tag is verified with `pnpm check` before its post is written.
 
