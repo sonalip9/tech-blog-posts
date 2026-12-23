@@ -8,7 +8,7 @@ seriesPart: 7
 templateTag: "v0.7.0"
 tags: ["github-actions", "cicd", "render", "devops", "postgres", "monorepo"]
 cover: "assets/cover.png"
-status: needs-sync
+status: published
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/ci-cd-for-a-side-project-staging-after-green-checks-production-by-hand-and-a-way-back"
 publishedAt: "2026-12-08"
 ---

@@ -8,7 +8,7 @@ seriesPart: 1
 templateTag: "v0.1.1"
 tags: ["typescript", "monorepo", "pnpm", "turborepo", "nestjs"]
 cover: "assets/cover.png"
-status: needs-sync
+status: published
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/typescript-monorepo-pnpm-turborepo-nestjs"
 publishedAt: "2026-10-23"
 ---

@@ -8,7 +8,7 @@ seriesPart: 6
 templateTag: "v0.6.0"
 tags: ["terraform", "neon", "render", "infrastructure-as-code", "postgres", "monorepo"]
 cover: "assets/cover.png"
-status: needs-sync
+status: published
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/terraform-for-side-projects-part-2-a-neon-project-per-environment-and-a-render-blueprint"
 publishedAt: "2026-12-08"
 ---

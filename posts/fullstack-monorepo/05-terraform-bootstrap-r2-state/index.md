@@ -8,7 +8,7 @@ seriesPart: 5
 templateTag: "v0.5.1"
 tags: ["terraform", "cloudflare", "r2", "infrastructure-as-code", "devops", "monorepo"]
 cover: "assets/cover.png"
-status: needs-sync
+status: published
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/terraform-for-side-projects-part-1-a-bootstrap-layer-and-remote-state-on-cloudflare-r2"
 publishedAt: "2026-12-08"
 ---
