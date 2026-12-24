@@ -68,7 +68,7 @@ Everything else in this part is a command. Four steps are not, and I mark each o
 1. Create a Neon API key (Neon console, Account settings, API keys; for an organization, Organization settings).
 2. Create a Render API key (Render, Account settings, API Keys), for Doppler.
 3. Connect Doppler to Render (Doppler, Integrations, Render). Doppler has no CLI or API for this.
-4. Once, let Render read your GitHub repository (Render, Account settings, Git providers), if the Blueprint command asks.
+4. Once, [install the Render GitHub app](https://github.com/apps/render/installations/new) and include your repository under **Repository access**.
 
 ### Options for the API host
 
@@ -108,12 +108,12 @@ output "neon_project_id" {
 }
 ```
 
-After the apply, the Neon CLI reads the two connection strings and pipes them into Doppler, as `DATABASE_URL` (pooled) and `DIRECT_URL`, in the config for that environment. This is the same pair of variables from part 3. The password goes from Neon to Doppler without touching a file, your terminal or a state bucket:
+After the apply, the Neon CLI reads the two connection strings and pipes them into Doppler, as `DATABASE_URL` (pooled) and `DIRECT_URL`, in the config for that environment. This is the same pair of variables from part 3. The password goes from Neon to Doppler without touching a file, your terminal or a state bucket. Keep `--silent`: without it, `doppler secrets set` prints what it saved, password included.
 
 ```bash
 ID=$(doppler run -- terraform output -raw neon_project_id)
-doppler run -- neonctl connection-string --project-id "$ID" --pooled | tr -d '\n' | doppler secrets set DATABASE_URL --project template --config stg
-doppler run -- neonctl connection-string --project-id "$ID" | tr -d '\n' | doppler secrets set DIRECT_URL --project template --config stg
+doppler run -- neonctl connection-string --project-id "$ID" --pooled | tr -d '\n' | doppler secrets set --silent DATABASE_URL --project template --config stg
+doppler run -- neonctl connection-string --project-id "$ID" | tr -d '\n' | doppler secrets set --silent DIRECT_URL --project template --config stg
 ```
 
 Check the two hosts without printing a password. The first must contain `-pooler` and the second must not:
@@ -124,9 +124,9 @@ for k in DATABASE_URL DIRECT_URL; do doppler secrets get $k --project template -
 
 `neonctl` runs through `doppler run` because `NEON_API_KEY` lives in the infrastructure Doppler project from part 5.
 
-**Dashboard step:** create that key in the Neon console first, and store it with `doppler secrets set NEON_API_KEY --project template-infra --config dev`.
+**Dashboard step:** create that key in the Neon console first, and store it with `doppler secrets set --silent NEON_API_KEY --project template-infra --config dev`.
 
-**An organization account needs one more value.** My first apply failed with `org_id is required`. The environment folders take it from a variable named in capitals, because Doppler only accepts uppercase secret names and Terraform reads `TF_VAR_<name>` exactly. List your organizations with `doppler run -- neonctl orgs list`, then store the ID with `doppler secrets set TF_VAR_NEON_ORG_ID --project template-infra --config dev`. On a personal account, leave it unset.
+**An organization account needs one more value.** My first apply failed with `org_id is required`. The environment folders take it from a variable named in capitals, because Doppler only accepts uppercase secret names and Terraform reads `TF_VAR_<name>` exactly. List your organizations with `doppler run -- neonctl orgs list`, then store the ID with `doppler secrets set --silent TF_VAR_NEON_ORG_ID --project template-infra --config dev`. On a personal account, leave it unset.
 
 I ran the apply and both `neonctl` lines against a real Neon project, and they worked, including `host_pooler`.
 
@@ -162,19 +162,34 @@ And `autoDeployTrigger: "off"`: for now, Render never deploys by itself, so noth
 
 ### Create the services, then connect Doppler
 
-The Blueprint is applied once, with the Render CLI's early-access Blueprint commands. Log in, validate the file, create the Blueprint and approve its plan:
+The Blueprint is applied once, with the Render CLI's early-access Blueprint commands. Log in, validate the file, create the Blueprint and approve its plan.
+
+**Dashboard step:** first [install the Render GitHub app](https://github.com/apps/render/installations/new) and include your repository under **Repository access**. Without it Render can still build a public repository, but is never told about a push. Nothing fails and nothing warns you: staging just stops deploying once part 7 turns automatic deploys on.
+
+The CLI creates everything in its active workspace, so if you belong to more than one, pick the right one first:
 
 ```bash
 render login
+render workspace set
 render blueprints validate render.yaml
 render ea blueprints create --repo https://github.com/<you>/<repo> --branch main --output json
 render ea blueprints plan <blueprint-id>
 render ea blueprints approve <blueprint-id> --output json
 ```
 
+Run `create` only once. Every `create` makes another Blueprint, and Render refuses to approve a second one with the same name. If a later step fails, run `plan` and `approve` again with the ID you already have.
+
 `create` prints the Blueprint ID. Render creates both services on the free plan. It appends a random suffix to each name (mine was `template-stg-api-yk87`), because it does not adopt existing resources by default. Their first deploy fails, because the secrets are not there yet. That is expected: in my run it failed with `Connection url is empty` from `prisma migrate deploy`.
 
 **Dashboard step:** the secrets arrive through Doppler's Render integration, and Doppler has no CLI or API for creating it. In Render, create an API key. In Doppler, open the project, then Integrations, Render, paste the key and click Connect. For each config (`stg`, `prd`) pick the matching service and click Set Up Integration. Doppler then writes `DATABASE_URL` and the other secrets into the service and keeps them in sync. The Blueprint lists only `NODE_VERSION`, and Render keeps variables a Blueprint does not list ([Render: Blueprint spec](https://render.com/docs/blueprint-spec)), so a later Blueprint sync should not remove what Doppler wrote. I did not run the Doppler integration. To test the rest, I set the two database URLs and `CORS_ORIGIN` on the stg service directly, redeployed, and the logs showed the migration applied, the API started and the deploy go live. If you run it, check that a later Blueprint sync leaves Doppler's variables alone.
+
+The Doppler plan limits how many syncs you get. If you have none left, copy the values by hand, once per config. This is for macOS and prints nothing; set `CORS_ORIGIN` in the config first if your web app is not on the default:
+
+```bash
+doppler secrets download --project template --config stg --no-file --format env-no-quotes | grep -E '^(DATABASE_URL|DIRECT_URL|CORS_ORIGIN)=' | pbcopy
+```
+
+In Render, open the service's **Environment** page, choose **Add from .env**, paste and save. Then clear the clipboard with `pbcopy < /dev/null`. Repeat this after any change in Doppler.
 
 After the integration, deploy from the CLI instead of the dashboard:
 

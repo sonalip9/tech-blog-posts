@@ -216,12 +216,12 @@ doppler projects create template --description "Template app"
 Next, fill `dev` straight from Neon. This reuses the `NEON_PROJECT_ID` variable from part 3 and never writes the strings to a file:
 
 ```bash
-doppler secrets set --project template --config dev \
+doppler secrets set --silent --project template --config dev \
   "DATABASE_URL=$(neonctl connection-string --project-id $NEON_PROJECT_ID --pooled)" \
   "DIRECT_URL=$(neonctl connection-string --project-id $NEON_PROJECT_ID)"
 ```
 
-The shell fills in the two strings before Doppler starts, so they appear briefly in the process list on your machine. On a shared machine, type them into the dashboard instead. Add `CORS_ORIGIN` only if it differs from the default, and add the same names to `stg` and `prd` with their own values when those environments exist (part 6).
+Keep `--silent`: without it, `doppler secrets set` prints the values it saved, passwords included. The shell fills in the two strings before Doppler starts, so they appear briefly in the process list on your machine. On a shared machine, type them into the dashboard instead. Add `CORS_ORIGIN` only if it differs from the default, and add the same names to `stg` and `prd` with their own values when those environments exist (part 6).
 
 A file in the repo tells the CLI which project and config to use, so nobody has to pick them by hand. This is [`doppler.yaml`](https://github.com/sonalip9/fullstack-monorepo-template/blob/v0.4.0/doppler.yaml):
 

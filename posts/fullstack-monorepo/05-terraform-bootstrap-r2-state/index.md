@@ -196,13 +196,13 @@ All four values live in a second Doppler project, `template-infra`, so the appli
 
 ```bash
 doppler projects create template-infra --description "Terraform credentials"
-doppler secrets set CLOUDFLARE_API_TOKEN --project template-infra --config dev
-doppler secrets set TF_VAR_CLOUDFLARE_ACCOUNT_ID --project template-infra --config dev
-doppler secrets set AWS_ACCESS_KEY_ID --project template-infra --config dev
-doppler secrets set AWS_SECRET_ACCESS_KEY --project template-infra --config dev
+doppler secrets set --silent CLOUDFLARE_API_TOKEN --project template-infra --config dev
+doppler secrets set --silent TF_VAR_CLOUDFLARE_ACCOUNT_ID --project template-infra --config dev
+doppler secrets set --silent AWS_ACCESS_KEY_ID --project template-infra --config dev
+doppler secrets set --silent AWS_SECRET_ACCESS_KEY --project template-infra --config dev
 ```
 
-Each command prompts for the value: paste it, press Enter twice, type a `.` on its own line and press Enter. On macOS you can pipe the copied value instead, for example `pbpaste | doppler secrets set CLOUDFLARE_API_TOKEN --project template-infra --config dev`. Check the result with `doppler run -- sh -c 'printenv CLOUDFLARE_API_TOKEN | wc -c'` from `infra/`, which must print more than 1.
+Keep `--silent`: without it, the command prints the value it saved. Each command prompts for the value: paste it, press Enter twice, type a `.` on its own line and press Enter. On macOS you can pipe the copied value instead, for example `pbpaste | doppler secrets set --silent CLOUDFLARE_API_TOKEN --project template-infra --config dev`. Check the result with `doppler run -- sh -c 'printenv CLOUDFLARE_API_TOKEN | wc -c'` from `infra/`, which must print more than 1.
 
 **Dashboard step:** the two Cloudflare tokens themselves can only be created in the dashboard, because creating a token needs a token. Create the second one, the R2 token, after the bootstrap in step 1: in the dashboard open R2 Object Storage, then API, Manage API Tokens, Create Account API token, choose Object Read & Write and apply it to the state bucket only. It shows the Access Key ID and the Secret Access Key once, so store them in Doppler straight away. The bootstrap does not need the two `AWS_` values, so set them after it. Terraform reads a variable from `TF_VAR_<name>` with the same capitalisation, and Doppler only allows uppercase secret names, so the Terraform variable is called `CLOUDFLARE_ACCOUNT_ID`. The account ID is not a secret: in the Cloudflare dashboard open Workers & Pages and copy **Account ID** under Account Details ([Cloudflare: find your account ID](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/)). `doppler.yaml` from part 4 gets a second entry with `path: infra`. Once the file has two entries, every entry needs a `path`, so the first one gets `path: ./`. Create this project before you run `pnpm secrets:setup` again, or that command fails on the new entry:
 
@@ -326,7 +326,7 @@ The notes are in [`docs/swapping/infrastructure-as-code.md`](https://github.com/
 
 ## What I would do differently
 
-First, only part of this has run against a real account. The bootstrap `terraform apply` created the R2 bucket, and CI runs `fmt`, `validate` and `test` on every change. I have not yet used the bucket as a backend or run `plan` in an environment folder, so expect small corrections there.
+First, only part of this has run against a real account. The bootstrap `terraform apply` created the R2 bucket, and CI runs `fmt`, `validate` and `test` on every change. When I first wrote this, I had not used the bucket as a backend. I have since run `apply` in all three environment folders, on a copy of a later version of the template, and each one kept its state in R2.
 
 Second, the state lock is untested. For one person the risk is small, but a state lock that does not lock is worse than none, because you believe in it. I would test it before relying on it. Related, and easy to confuse with it: the dependency lock file `.terraform.lock.hcl` was missing from v0.5.0, because `terraform init` needs the provider registry and I had not run it. v0.5.1 adds it for `infra/bootstrap` (and empty ones for the environments, which gain entries when they get providers).
 
