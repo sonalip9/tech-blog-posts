@@ -8,7 +8,7 @@ seriesPart: 4
 templateTag: "v0.4.0"
 tags: ["typescript", "nestjs", "doppler", "secrets", "devops", "monorepo"]
 cover: "assets/cover.png"
-status: needs-sync
+status: published
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/secrets-without-a-env-file-doppler-and-a-typed-config-in-a-nestjs-monorepo"
 publishedAt: "2026-12-08"
 ---
