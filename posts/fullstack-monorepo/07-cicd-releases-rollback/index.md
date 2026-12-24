@@ -8,7 +8,7 @@ seriesPart: 7
 templateTag: "v0.7.0"
 tags: ["github-actions", "cicd", "render", "devops", "postgres", "monorepo"]
 cover: "assets/cover.png"
-status: published
+status: needs-sync
 hashnodeUrl: "https://sonaliparekh.hashnode.dev/ci-cd-for-a-side-project-staging-after-green-checks-production-by-hand-and-a-way-back"
 publishedAt: "2026-12-08"
 ---
@@ -160,7 +160,10 @@ To upgrade the CLI, change the version and the checksum together.
 
 The job runs in the `production` environment. In that environment you can require a reviewer, so a release needs a second click. GitHub documents required reviewers as available for public repositories on the Free, Pro and Team plans, and environments for private repositories need a paid plan. If yours is private on the Free plan, the workflow still runs but nobody has to approve it. The permissions are minimal: `contents: read` to check out and `checks: read` to read the check runs. Once you name any permission, every other one is set to none ([GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token)). A `concurrency` group with `cancel-in-progress: false` keeps a second release from cancelling one that is running ([concurrency](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency)).
 
-At the time of writing I had not run a release against a real production service.
+I have since run this workflow against a real production service, on a copy of the template: with a required reviewer approving, it deployed a tag successfully. Check two values before you start, because a mistake in either is accepted at setup and only matters at the last step. The first cost me two failed runs:
+
+- **An empty or wrong `RENDER_API_KEY`.** `gh secret set` reports success for whatever you give it, including nothing. The CLI then fails with a message telling you to run `render login`, which is not the fix in CI: set the secret again.
+- **A wrong `RENDER_SERVICE_ID`.** It must be the whole ID of the production service (the `-prd-` one), not the staging one.
 
 ### Why tags and not "latest main"
 
@@ -189,7 +192,7 @@ Staging needs nothing: the Blueprint already sets `checksPass`. For production:
 
 1. **Dashboard step:** create a Render API key (Render, Account settings, API Keys). It is the `RENDER_API_KEY` secret below.
 2. Find the production service ID. It starts with `srv-`: `render services --output json` lists the services (part 6).
-3. Create the `production` GitHub environment with yourself as a required reviewer, then add the secret and the variable. `gh` prompts for the secret's value, so it stays out of your shell history:
+3. Create the `production` GitHub environment with yourself as a required reviewer, then add the secret and the variable. `gh` prompts for the secret's value, so it stays out of your shell history. Check that you pasted something: an empty value is accepted.
 
 ```bash
 REPO=<you>/<repo>
@@ -199,7 +202,7 @@ gh secret set RENDER_API_KEY --env production --repo "$REPO"
 gh variable set RENDER_SERVICE_ID --env production --repo "$REPO" --body <production service id>
 ```
 
-On a private repository on the Free plan, leave out the two `-F` flags: required reviewers are not available there. I checked these commands against `gh`'s help and GitHub's REST documentation, but have not run them against a real repository.
+On a private repository on the Free plan, leave out the two `-F` flags: required reviewers are not available there. I have run these commands against a real repository. Staging also depends on the Render GitHub app from part 6: without it, `checksPass` never deploys.
 
 ## Swap it
 
